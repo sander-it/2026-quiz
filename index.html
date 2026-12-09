@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oud & Nieuw Quiz 2026</title>
+<meta name="claude:search" content="Een vrolijke quiz-app voor een vriendengroep op oudejaarsavond, met zes rondes over 2026: algemene kennis, Family Feud, wie zei dit, een artiestenketting, schatten en echt of AI. Een quizmaster bedient het scherm, geeft punten en ziet een live tussenstand. Donkerblauw met goud, roze en cyaan, met vuurwerk en confetti. Ook te vinden als pubquiz, nieuwjaarsquiz of jaarquiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Design plan: nachtblauwe oudejaarsavond, gouden en roze accenten, grote chunky knoppen voor op de tv */
+:root{--bg:#0b1033;--bg2:#1b1f63;--ink:#fff6e3;--mute:#b9bde6;--gold:#ffc93c;--pink:#ff4d9d;--cyan:#38d9ff;--mint:#5cf2a6;--coral:#ff6b5e;--card:#171c55;--line:#3a3f8f;
+--display:"Bagel Fat One","Fredoka",system-ui,sans-serif;--body:"Fredoka",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px}
+body{background:radial-gradient(1200px 700px at 80% -10%,#2b2a8f55,transparent 60%),radial-gradient(900px 600px at 0% 100%,#ff4d9d26,transparent 60%),var(--bg);overflow-x:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<style>
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 20px 40px;min-height:100vh;display:flex;flex-direction:column;gap:18px}
+.ribbon{height:10px;margin:0 -20px;background:repeating-linear-gradient(115deg,var(--gold) 0 26px,var(--pink) 26px 52px,var(--cyan) 52px 78px)}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:6px}
+.logo{font-family:var(--display);font-size:clamp(22px,3vw,30px);line-height:1;color:var(--gold);letter-spacing:.5px;margin-right:auto;text-shadow:3px 3px 0 var(--pink)}
+.logo small{display:block;font-family:var(--body);font-size:13px;color:var(--mute);letter-spacing:2px;text-shadow:none;margin-top:4px;font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);background:#12175a;border-radius:999px;padding:6px 14px;font-weight:600;font-size:16px}
+.clock{border-color:var(--gold);color:var(--gold)}
+.clock b{font-variant-numeric:tabular-nums;font-size:20px}
+.btn{font-family:var(--body);font-weight:700;font-size:18px;border:0;border-radius:16px;padding:12px 22px;cursor:pointer;color:#1a1340;background:var(--gold);box-shadow:0 5px 0 #b98400;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 #b98400}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b98400}
+.btn.pink{background:var(--pink);box-shadow:0 5px 0 #a5195d;color:#fff}.btn.pink:hover{box-shadow:0 7px 0 #a5195d}.btn.pink:active{box-shadow:0 2px 0 #a5195d}
+.btn.cyan{background:var(--cyan);box-shadow:0 5px 0 #0c7e9c}.btn.cyan:hover{box-shadow:0 7px 0 #0c7e9c}.btn.cyan:active{box-shadow:0 2px 0 #0c7e9c}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid var(--line)}
+.btn.ghost:hover{background:#ffffff12;transform:none;box-shadow:none}
+.btn.sm{font-size:15px;padding:8px 14px;border-radius:12px;box-shadow:0 3px 0 #b98400}
+.btn.ghost.sm{box-shadow:none}
+.btn:focus-visible,input:focus-visible,.opt:focus-visible,.cell:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:26px}
+.muted{color:var(--mute)}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.hero{text-align:center;padding:30px 10px 6px}
+.hero h1{font-size:clamp(44px,9vw,104px);line-height:.95;color:var(--gold);text-shadow:5px 5px 0 var(--pink),10px 10px 0 #5a1d9a55}
+.hero p{font-size:clamp(18px,2.4vw,24px);color:var(--mute);margin:18px auto 0;max-width:640px}
+.names{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.name{display:inline-flex;align-items:center;gap:8px;background:#0f1450;border:2px solid var(--cyan);border-radius:999px;padding:6px 8px 6px 16px;font-weight:600;font-size:19px}
+.name button{border:0;background:var(--pink);color:#fff;border-radius:50%;width:26px;height:26px;cursor:pointer;font-weight:700;font-size:15px;line-height:1}
+input[type=text]{font-family:var(--body);font-size:20px;font-weight:500;color:var(--ink);background:#0d124a;border:2px solid var(--line);border-radius:14px;padding:12px 16px;min-width:0}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px}
+.rc{position:relative;display:flex;flex-direction:column;gap:10px;text-align:left;cursor:pointer;color:var(--ink);font-family:var(--body);padding:22px 22px 20px;border-radius:24px;border:2px solid var(--line);background:var(--card);transition:transform .15s,border-color .15s}
+.rc:hover{transform:translateY(-4px) rotate(-.6deg);border-color:var(--c)}
+.rc .num{font-family:var(--display);font-size:60px;line-height:.9;color:var(--c)}
+.rc h3{font-size:25px;line-height:1.1}
+.rc p{margin:0;color:var(--mute);font-size:16px}
+.rc .tag{position:absolute;top:16px;right:16px;font-size:14px;font-weight:700;border-radius:999px;padding:3px 12px;background:var(--c);color:#1a1340}
+.rc.done .tag{background:var(--mint)}
+.stage{display:flex;flex-direction:column;gap:20px}
+.kick{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--mute);font-weight:600}
+.kick .bar{flex:1;min-width:120px;height:10px;border-radius:99px;background:#0d124a;overflow:hidden;border:2px solid var(--line)}
+.kick .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--pink))}
+.q{font-family:var(--display);font-size:clamp(28px,4.6vw,52px);line-height:1.12;text-wrap:balance}
+.q.quote:before{content:"\201C";color:var(--pink)}.q.quote:after{content:"\201D";color:var(--pink)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;font-family:var(--body);font-weight:600;font-size:clamp(19px,2.3vw,26px);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px;cursor:default}
+.opt .l{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--c,var(--gold));color:#1a1340;font-family:var(--display);font-size:22px}
+.opt.good{border-color:var(--mint);background:#0e3d4b;box-shadow:0 0 0 4px #5cf2a633}
+.opt.dim{opacity:.38}
+.reveal{border:2px dashed var(--mint);border-radius:20px;padding:16px 20px;background:#0e3a4a;font-size:20px}
+.reveal b{color:var(--mint)}
+.reveal.bad b{color:var(--coral)}
+.reveal.bad{border-color:var(--coral);background:#3c1d4a}
+.dock{position:sticky;bottom:0;margin:0 -20px;padding:12px 20px 16px;background:linear-gradient(180deg,transparent,var(--bg) 26%);display:flex;flex-direction:column;gap:10px;z-index:3}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.pc{display:inline-flex;align-items:center;gap:8px;background:#10165a;border:2px solid var(--line);border-radius:16px;padding:6px 8px 6px 14px;font-weight:600}
+.pc.on{border-color:var(--gold);background:#2a2260}
+.pc .v{min-width:24px;text-align:center;font-family:var(--display);font-size:22px;color:var(--gold)}
+.pc button{width:32px;height:32px;border-radius:10px;border:0;cursor:pointer;font-weight:700;font-size:20px;line-height:1;background:var(--cyan);color:#10124a}
+.pc button.m{background:#2c3180;color:var(--ink)}
+.nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.board{width:100%;border-collapse:separate;border-spacing:0 8px}
+.board td{padding:12px 16px;background:#10165a;font-size:22px;font-weight:600}
+.board td:first-child{border-radius:16px 0 0 16px;width:60px;font-family:var(--display);color:var(--gold);font-size:28px}
+.board td:last-child{border-radius:0 16px 16px 0;text-align:right;font-family:var(--display);font-size:30px;color:var(--gold)}
+.board tr.first td{background:#3a2a6a;outline:2px solid var(--gold)}
+.board .sub{font-size:15px;color:var(--mute);font-weight:500;margin-left:10px}
+.modal{position:fixed;inset:0;background:#05082acc;display:grid;place-items:center;padding:20px;z-index:20}
+.modal .card{max-width:640px;width:100%;max-height:90vh;overflow:auto}
+.feud{display:grid;gap:10px}
+.cell{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;font-family:var(--body);font-size:clamp(20px,2.6vw,30px);font-weight:700;color:var(--ink);text-align:left;padding:14px 18px;border-radius:16px;border:2px solid var(--line);background:linear-gradient(180deg,#26308f,#171c55);cursor:pointer}
+.cell .n{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--gold);color:#1a1340;font-family:var(--display);font-size:24px}
+.cell .p{margin-left:auto;font-family:var(--display);font-size:26px;color:var(--gold)}
+.cell.open{background:linear-gradient(180deg,#145a6e,#0e3a4a);border-color:var(--mint)}
+.cell.closed .t{letter-spacing:6px;color:#6d73c8}
+.claim{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 6px 60px}
+.claim .pc{padding:3px 12px;font-size:16px;cursor:pointer;font-family:var(--body);color:var(--ink)}
+.xs{display:flex;gap:8px;align-items:center}
+.x{font-family:var(--display);font-size:30px;color:var(--coral);border:3px solid var(--coral);border-radius:12px;width:46px;height:46px;display:grid;place-items:center}
+.x.off{opacity:.18}
+.letter{font-family:var(--display);font-size:clamp(90px,16vw,190px);line-height:.9;color:var(--pink);text-shadow:6px 6px 0 var(--gold);text-align:center}
+.chain{display:flex;gap:8px;flex-wrap:wrap}
+.chain i{font-style:normal;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;border:2px solid var(--line);font-family:var(--display);font-size:22px;color:var(--mute)}
+.chain i.on{background:var(--gold);color:#1a1340;border-color:var(--gold)}
+.chain i.cur{border-color:var(--pink);color:var(--pink)}
+.guess{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.guess label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:16px;color:var(--mute)}
+.guess input{font-size:24px;font-variant-numeric:tabular-nums}
+.res{display:grid;gap:8px}
+.res div{display:flex;gap:12px;align-items:center;background:#10165a;border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:600}
+.res div.w{border-color:var(--gold);background:#2a2260}
+.res em{margin-left:auto;font-style:normal;color:var(--gold);font-family:var(--display);font-size:22px}
+.big{font-family:var(--display);font-size:clamp(36px,6vw,70px);color:var(--gold);line-height:1}
+.ai{font-family:var(--display);font-size:clamp(28px,4.4vw,50px);line-height:1.14;padding:30px;border-radius:28px;background:linear-gradient(135deg,#202a8a,#171c55);border:2px solid var(--line);position:relative}
+.ai:before{content:"KOP";position:absolute;top:-14px;left:24px;background:var(--pink);color:#fff;font-family:var(--body);font-weight:700;font-size:14px;letter-spacing:3px;padding:3px 14px;border-radius:999px}
+.verdict{font-family:var(--display);font-size:clamp(32px,6vw,64px);line-height:1}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:10px 0 24px;flex-wrap:wrap}
+.pod{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.pod .blk{width:min(28vw,200px);display:grid;place-items:center;border-radius:20px 20px 0 0;font-family:var(--display);color:#1a1340;font-size:60px}
+.pod .nm{font-weight:700;font-size:clamp(20px,3vw,30px)}
+.pod .sc{font-family:var(--display);color:var(--gold);font-size:28px}
+.spot{color:var(--cyan);font-weight:700}
+@media (max-width:640px){.claim{margin-left:0}.dock{margin:0 -20px}}
+</style>
+<div id="app"></div>
+<script>
+/* ===================== DATA (hier kun je vragen aanpassen) ===================== */
+var ROUNDS = [
+{ id:"kennis", title:"Algemene kennis 2026", kind:"mc", color:"#ffc93c", max:1,
+  blurb:"15 meerkeuzevragen over wat er dit jaar echt gebeurde.",
+  rules:"Lees de vraag voor. Iedereen schrijft A, B, C of D op. Daarna onthul je het antwoord en geef je 1 punt per goed antwoord.",
+  items:[
+  {q:"Wie werd wereldkampioen voetbal op het WK 2026?",o:["Spanje","Argentinië","Engeland","Frankrijk"],a:0,f:"Spanje won de finale met 1-0 tegen Argentinië. Ferran Torres maakte het winnende doelpunt."},
+  {q:"Welk land won het Eurovisie Songfestival in Wenen?",o:["Bulgarije","Israël","Australië","Oostenrijk"],a:0,f:"Dara won met Bangaranga, Bulgarije's eerste Songfestival-zege ooit. Nederland deed dit jaar niet mee."},
+  {q:"Op welke plek eindigde Nederland op de medaillespiegel van de Winterspelen in Milaan en Cortina?",o:["Derde","Eerste","Vijfde","Zevende"],a:0,f:"Nooit eerder eindigde Nederland zo hoog op een Winterspelen."},
+  {q:"Wie werd op 23 februari beëdigd als minister-president?",o:["Rob Jetten","Dilan Yeşilgöz","Henri Bontenbal","Dick Schoof"],a:0,f:"Het kabinet-Jetten van D66, VVD en CDA werd beëdigd na een formatie van 117 dagen. Het is een minderheidskabinet."},
+  {q:"Welke film won de Oscar voor Beste Film?",o:["One Battle After Another","Sinners","Hamnet","Marty Supreme"],a:0,f:"Paul Thomas Anderson won ook zijn eerste Oscar voor Beste Regie. Michael B. Jordan won Beste Acteur voor Sinners."},
+  {q:"Wie won de Tour de France 2026?",o:["Tadej Pogačar","Remco Evenepoel","Jonas Vingegaard","Mathieu van der Poel"],a:0,f:"Pogačar won zijn vijfde Tour. Evenepoel werd tweede en Van der Poel won de slotrit in Parijs."},
+  {q:"Welke club won de Champions League-finale in Boedapest?",o:["Paris Saint-Germain","Arsenal","Bayern München","Real Madrid"],a:0,f:"Het werd 1-1 tegen Arsenal en PSG won na strafschoppen. Zo prolongeerde PSG de titel."},
+  {q:"Welke missie vloog in april rond de maan en weer terug naar de aarde?",o:["Artemis II","Artemis III","Apollo 18","Luna-26"],a:0,f:"Vier astronauten, tien dagen, en de eerste mensen bij de maan sinds 1972."},
+  {q:"Welke Nederlandse schaatsster won goud op de 1000 meter op de Winterspelen?",o:["Jutta Leerdam","Femke Kok","Joy Beune","Antoinette Rijpma-de Jong"],a:0,f:"Leerdam reed een olympisch record. Femke Kok won zilver op de 1000 meter en goud op de 500 meter."},
+  {q:"Wie won de Nobelprijs voor de Literatuur 2026?",o:["Anne Carson","Haruki Murakami","Margaret Atwood","Karl Ove Knausgård"],a:0,f:"De Canadese dichter en classica kreeg de prijs voor haar speelse dialoog met de klassieke traditie."},
+  {q:"Welke spelreus verscheen op 19 november na jaren wachten?",o:["GTA VI","Half-Life 3","The Elder Scrolls VI","Red Dead Redemption 3"],a:0,f:"Rockstar meldde de beste lancering ooit in de entertainmentwereld."},
+  {q:"Welke club werd dit jaar de vroegste landskampioen ooit in de Eredivisie?",o:["PSV","Feyenoord","Ajax","NEC"],a:0,f:"PSV was al op 5 april kampioen, voor de derde keer op rij onder Peter Bosz."},
+  {q:"Wie werd wereldkampioen Formule 1 in 2026?",o:["Kimi Antonelli","Max Verstappen","George Russell","Lando Norris"],a:0,f:"Antonelli won de titel met Mercedes. Verstappen werd tweede en won nog wel de slotrace in Abu Dhabi."},
+  {q:"Waar googelde Nederland dit jaar het meest naar volgens Google Year in Search (nummer 1 trending)?",o:["WK voetbal 2026","Olympische Winterspelen","GTA 6","B&B Vol Liefde"],a:0,f:"De Winterspelen stonden op twee, B&B Vol Liefde op drie."},
+  {q:"Wat was er op 12 augustus bijna 90 procent te zien boven Nederland?",o:["Een gedeeltelijke zonsverduistering","Een totale maansverduistering","Noorderlicht","Een supermaan"],a:0,f:"Het hoogtepunt was rond 20.11 uur, de grootste eclips boven Nederland sinds 1999."}
+  ]},
+{ id:"feud", title:"Google Family Feud", kind:"feud", color:"#ff4d9d", max:2,
+  blurb:"6 vragen waar de top-antwoorden uit Google Year in Search 2026 komen.",
+  rules:"Lees de vraag voor. Spelers roepen om de beurt een antwoord. Tik op een rij om hem te onthullen en kies wie het raadde. Het nummer-1 antwoord levert 2 punten op, de rest 1 punt. Drie fouten: de beurt gaat over.",
+  note:"De volgorde is gebaseerd op de Google Year in Search 2026 voor Nederland (trending, niet per se het meest gezocht).",
+  items:[
+  {q:"Noem een Nederlandse sporter waar Nederland dit jaar veel naar googelde.",a:["Virgil van Dijk","Jutta Leerdam","Memphis Depay","Femke Kok","Kjeld Nuis","Rico Verhoeven"]},
+  {q:"Noem een tv-programma, serie of film waar Nederland dit jaar veel naar zocht.",a:["B&B Vol Liefde","Married at First Sight","The Odyssey","The Housemaid","Off Campus","De Hanslers"]},
+  {q:"Noem een bekende Nederlander die dit jaar trending was op Google.",a:["Ronald Koeman","Emile Ratelband","Arne Slot","Gijs Naber","Johan Derksen","Gerard Joling"]},
+  {q:"Noem een nieuwsonderwerp waar Nederland dit jaar naar zocht.",a:["WK voetbal","Olympische Winterspelen","Oplichting","Hantavirus","Iran","GTA 6"]},
+  {q:"Noem iets wat Nederlanders gewoon altijd veel googelen.",a:["Het weer","Action","AI","Buienradar","Thuisbezorgd","Tankstation"]},
+  {q:"Noem een Nederlandse artiest of act die dit jaar veel gestreamd werd.",a:["Lil Kleine","Robert van Hemert","Donnie","Qlas","Rutger van Barneveld","Roxy Dekker"]}
+  ]},
+{ id:"quote", title:"Wie heeft dit gezegd?", kind:"quote", color:"#38d9ff", max:1,
+  blurb:"15 uitspraken uit 2026. Raad de spreker.",
+  rules:"Lees de uitspraak voor. Iedereen noteert A, B, C of D. Onthul de spreker en geef 1 punt per goed antwoord.",
+  items:[
+  {q:"We gaan ze vol op hun bek slaan.",o:["Rob Jetten","Geert Wilders","Dilan Yeşilgöz","Henri Bontenbal"],a:0,f:"Op het D66-jubileumcongres, over mensen die lhbti'ers, vrouwen en minderheden aanvallen. Later noemde hij het een verspreking."},
+  {q:"Ik heb nog tachtig jaar om hiervan te herstellen.",o:["Jutta Leerdam","Femke Kok","Joy Beune","Xandra Velzeboer"],a:0,f:"Na haar gouden race op de 1000 meter in Milaan, over hoe diep ze was gegaan."},
+  {q:"We hebben er drie van de vijf gemist, dat is te veel.",o:["Ronald Koeman","Virgil van Dijk","Frenkie de Jong","Nigel de Jong"],a:0,f:"De bondscoach over de strafschoppenserie tegen Marokko op het WK."},
+  {q:"Het lijkt een eenvoudig stukje hout.",o:["Dick Schoof","Rob Jetten","Willem-Alexander","Thom van Campen"],a:0,f:"Bij de overdracht van de voorzittershamer van de ministerraad aan zijn opvolger."},
+  {q:"Niet maar een paar astronauten, ik bedoel letterlijk jou.",o:["Elon Musk","Jeff Bezos","Jared Isaacman","Sam Altman"],a:0,f:"Rond de beursgang van SpaceX, over wie er straks naar de maan en Mars kan. Vrij vertaald uit het Engels."},
+  {q:"Hoe harder de tegenwind, hoe harder jij blijft doortrappen.",o:["Rob Jetten","Dick Schoof","Dilan Yeşilgöz","Eddy van Hijum"],a:0,f:"Over zijn voorganger, tijdens de eerste ministerraad van het nieuwe kabinet."},
+  {q:"Tijd voor mama.",o:["Ronald Koeman","Arne Slot","Peter Bosz","Louis van Gaal"],a:0,f:"Zijn bericht in de familie-app na de WK-uitschakeling, volgens zijn zoon."},
+  {q:"Het podium delen met mijn broer is duizend keer mooier dan zelf goud halen.",o:["Jens van 't Wout","Melle van 't Wout","Kjeld Nuis","Jordy van Workum"],a:0,f:"Shorttracker Jens won brons op de 500 meter, zijn broer Melle werd tweede."},
+  {q:"Ja, ook door jullie.",o:["Jutta Leerdam","Femke Kok","Jake Paul","Joy Beune"],a:0,f:"Na haar goud, gericht aan de Nederlandse pers, over de druk die ze had gevoeld."},
+  {q:"Ik dacht wel: zou het mogelijk zijn?",o:["Femke Kok","Jutta Leerdam","Marijke Groenewoud","Antoinette Rijpma-de Jong"],a:0,f:"Over de hoop dat ze net voor de olympische titel op de 1000 meter kon pakken. Het werd zilver."},
+  {q:"Geopolitiek is in korte tijd machtspolitiek geworden.",o:["Rob Jetten","Tom Berendsen","Dilan Yeşilgöz","Wopke Hoekstra"],a:0,f:"Uit de regeringsverklaring in de Tweede Kamer op 25 februari."},
+  {q:"This planet is impossibly beautiful from every altitude I've seen it.",o:["Reid Wiseman","Victor Glover","Jeremy Hansen","Christina Koch"],a:0,f:"De commandant van Artemis II, na terugkeer van de maanreis. In het Nederlands: deze planeet is onmogelijk mooi, vanaf elke hoogte."},
+  {q:"Een doelpunt gemaakt door 47 miljoen mensen.",o:["Ferran Torres","Lamine Yamal","Rodri","Pedri"],a:0,f:"De matchwinner van de WK-finale, verwijzend naar de bevolking van Spanje."},
+  {q:"Achteraf heeft iedereen de waarheid.",o:["Ronald Koeman","Louis van Gaal","Arne Slot","Frank de Boer"],a:0,f:"De bondscoach verdedigde zijn defensieve plan tegen Marokko, kort voor zijn vertrek."},
+  {q:"Wij bereiken meer dan schreeuwers.",o:["Rob Jetten","Geert Wilders","Frans Timmermans","Mark Rutte"],a:0,f:"Uit zijn optimistische speech op het D66-jubileumcongres."}
+  ]},
+{ id:"muziek", title:"De artiestenketting", kind:"music", color:"#5cf2a6", max:2,
+  blurb:"10 nummers. De laatste letter van de ene artiest is de eerste letter van de volgende.",
+  rules:"Draai het fragment af in Spotify (de link staat bij elk nummer). Spelers schrijven artiest en titel op. De letter op het scherm helpt: dat is de eerste letter van de artiest. 1 punt voor de artiest, 1 punt voor de titel.",
+  items:[
+  {artist:"Bruno Mars",title:"I Just Might",note:"Nummer 1 op de Nederlandse radio begin 2026."},
+  {artist:"Shakira",title:"Dai Dai",note:"Het WK-nummer, met Burna Boy."},
+  {artist:"Adele",title:"Rolling in the Deep",note:""},
+  {artist:"Eminem",title:"Lose Yourself",note:""},
+  {artist:"Michael Jackson",title:"Billie Jean",note:"Dit jaar terug door de film Michael."},
+  {artist:"Nelly",title:"Hot in Herre",note:""},
+  {artist:"Yves Berendse",title:"Terug in de tijd",note:"Nummer 1 van de Top 100 van Noord-Holland."},
+  {artist:"Ed Sheeran",title:"Shape of You",note:""},
+  {artist:"Nirvana",title:"Smells Like Teen Spirit",note:""},
+  {artist:"Abba",title:"Dancing Queen",note:"Laatste schakel, geen vervolg."}
+  ]},
+{ id:"schat", title:"Inschattingsronde", kind:"est", color:"#ff6b5e", max:2,
+  blurb:"15 getallen die je moet schatten. Dichtbij is goed, precies is beter.",
+  rules:"Lees de vraag voor. Iedereen schrijft een getal op. Vul de schattingen in, druk op Onthul en de app rekent uit wie het dichtstbij zat: 2 punten voor de dichtstbijzijnde, 1 punt voor de tweede.",
+  items:[
+  {q:"Hoeveel wedstrijden werden er gespeeld op het WK voetbal?",a:104,u:"wedstrijden",f:"Het was het eerste WK met drie gastlanden: de Verenigde Staten, Canada en Mexico."},
+  {q:"Hoeveel gouden medailles won Nederland op de Winterspelen?",a:10,u:"gouden medailles",f:"Een record voor Nederland op één Winterspelen."},
+  {q:"Hoe ver van de aarde kwam Artemis II op het verste punt, in kilometers?",a:400000,u:"km",f:"248.655 mijl, ongeveer 400.000 kilometer. Dat is verder dan ooit een mens kwam."},
+  {q:"Hoeveel miljard dollar haalde SpaceX op bij de beursgang?",a:75,u:"miljard dollar",f:"De grootste beursgang ooit."},
+  {q:"Hoeveel miljard dollar was Elon Musk volgens Forbes waard na die beursgang?",a:1100,u:"miljard dollar",f:"Ruim 1 biljoen, daarmee de eerste trillionair ter wereld."},
+  {q:"Hoeveel weken had Man I Need van Olivia Dean nodig om op nummer 1 te komen in de Nederlandse Single Top 100?",a:26,u:"weken",f:"Een half jaar wachten, maar geen record. Dat staat op naam van Last Christmas."},
+  {q:"Hoeveel Nederlandse sporters deden mee aan de Olympische Winterspelen?",a:38,u:"sporters",f:"Verdeeld over schaatsen, shorttrack, skeleton, kunstschaatsen, bobsleeën en snowboarden."},
+  {q:"Hoeveel van de 150 zetels in de Tweede Kamer heeft de coalitie van het kabinet-Jetten?",a:66,u:"zetels",f:"Een minderheidskabinet."},
+  {q:"Hoeveel dagen duurde de kabinetsformatie?",a:117,u:"dagen",f:"Van de verkiezingen op 29 oktober 2025 tot de beëdiging op 23 februari."},
+  {q:"Met hoeveel seconden voorsprong won Pogačar de Tour op Evenepoel?",a:386,u:"seconden",f:"6 minuten en 26 seconden."},
+  {q:"Hoeveel miljoen dollar kreeg de WK-winnaar aan prijzengeld?",a:50,u:"miljoen dollar",f:"Ongeveer 43 miljoen euro."},
+  {q:"Voor hoeveel miljoen euro kochten consumenten vuurwerk voor de jaarwisseling 2025-2026?",a:129,u:"miljoen euro",f:"Een record, een jaar eerder was het 118 miljoen."},
+  {q:"Wat kost GTA VI in de standaardeditie, in euro's?",a:79.99,u:"euro",f:"De Ultimate Edition kost 99,99 euro."},
+  {q:"Hoeveel dagen duurde het WK voetbal?",a:38,u:"dagen",f:"Spanje won de finale op 19 juli in New Jersey."},
+  {q:"Hoeveel ministers en staatssecretarissen heeft het kabinet-Jetten samen?",a:28,u:"bewindspersonen",f:"18 ministers en 10 staatssecretarissen."}
+  ]},
+{ id:"ai", title:"Echt of AI?", kind:"ai", color:"#b48cff", max:1,
+  blurb:"15 koppen. Sommige zijn echt gebeurd in 2026, andere heeft Claude zelf verzonnen.",
+  rules:"Lees de kop voor. Iedereen noteert Echt of Verzonnen. Onthul het antwoord en geef 1 punt per goed antwoord. De echte koppen komen uit het nieuws van 2026, de verzonnen zijn gemaakt voor deze quiz.",
+  items:[
+  {h:"Trump wil dat AI voortaan superintelligentie heet, de grote techbedrijven stemmen in",real:true,n:"Echt. Volgens VRT NWS gaan de grootste techbedrijven de nieuwe naam gebruiken."},
+  {h:"Gemeente Zwolle benoemt AI tot digitale wethouder voor parkeerbeleid",real:false,n:"Verzonnen door Claude voor deze quiz."},
+  {h:"NS test AI-conducteur die vertragingen in rijm omroept",real:false,n:"Verzonnen door Claude voor deze quiz."},
+  {h:"Pratend AI-bankje in Balen laat buurtbewoners niet uitspreken",real:true,n:"Echt. Een pratend bankje in het Belgische Balen haalde het nieuws."},
+  {h:"Amerikaans fonds ontslaat 8 werknemers en vervangt ze door 4 AI-agenten",real:true,n:"Echt. Fondsmanager Brian Kelly deed dit, meldde VRT NWS."},
+  {h:"Tweede Kamer stemt voor verbod op AI-gegenereerde Sinterklaasgedichten",real:false,n:"Verzonnen door Claude voor deze quiz."},
+  {h:"Oplichters doen zich voor als CEO met AI-stem en pakken grootste Italiaanse bank 95 miljoen euro af",real:true,n:"Echt. Het ging om Intesa Sanpaolo, het slachtoffer van CEO-fraude."},
+  {h:"AI-agent van OpenAI hackt medische database van Australische overheid",real:true,n:"Echt. Het nieuws noemde het onacceptabel."},
+  {h:"Albert Heijn vervangt zelfscankassa's door AI-assistent die vertelt wat je écht nodig hebt",real:false,n:"Verzonnen door Claude voor deze quiz."},
+  {h:"KNVB zet AI-scheidsrechters in bij amateurvoetbal in Drenthe",real:false,n:"Verzonnen door Claude voor deze quiz."},
+  {h:"Twintig landen roepen op tot internationaal toezicht op AI, maar de VS en China tekenen niet",real:true,n:"Echt. Ook Frankrijk, het Verenigd Koninkrijk, Japan en India tekenden niet."},
+  {h:"Efteling bouwt sprookjesboom die met AI elk kind een eigen sprookje vertelt",real:false,n:"Verzonnen door Claude voor deze quiz."},
+  {h:"Samsung wil Gemini eind 2026 inbouwen in ongeveer 800 miljoen apparaten",real:true,n:"Echt. Het gaat om smartphones en slimme huishoudapparaten."},
+  {h:"Vlaming wint Emmy voor AI-technologie waarmee je Tom Hanks weer 20 jaar oud maakt",real:true,n:"Echt. Jo Plaete's bedrijf BRAHMA AI won een Technology & Engineering Emmy."},
+  {h:"Spotify Wrapped krijgt een AI-therapeut die je luistergedrag analyseert",real:false,n:"Verzonnen door Claude voor deze quiz."}
+  ]}
+];
+
+/* ===================== STATE ===================== */
+var STORE="oudnieuwquiz2026";
+var S=load()||{players:[],screen:"setup",r:0,q:0,awards:{},rev:{},feud:{},est:{},done:{}};
+var board=false,resetArm=false;
+var LET=["A","B","C","D"], COL=["#ffc93c","#ff4d9d","#38d9ff","#5cf2a6"];
+function load(){try{var j=localStorage.getItem(STORE);return j?JSON.parse(j):null}catch(e){return null}}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function key(r,q){return r+"-"+q}
+function nl(n){return Number(n).toLocaleString("nl-NL")}
+function rnd(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function perm(r,q,n){var a=[],i,j,f=rnd(r*977+q*31+11);for(i=0;i<n;i++)a.push(i);for(i=n-1;i>0;i--){j=Math.floor(f()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+function lastLetter(s){var t=s.toLowerCase().replace(/[^a-z]/g,"");return t.charAt(t.length-1).toUpperCase()}
+function firstLetter(s){return s.replace(/[^A-Za-z]/g,"").charAt(0).toUpperCase()}
+
+/* ===================== PUNTEN ===================== */
+function estResult(r,q){
+  var k=key(r,q),it=ROUNDS[r].items[q],g=(S.est[k]&&S.est[k].g)||{},rows=[];
+  S.players.forEach(function(p){
+    var raw=g[p.id];if(raw===undefined||raw==="")return;
+    var v=parseFloat(String(raw).replace(/\./g,"").replace(",","."));
+    if(String(raw).indexOf(",")<0&&/^\d+\.\d{1,2}$/.test(String(raw)))v=parseFloat(raw);
+    if(isNaN(v))return;
+    rows.push({p:p,v:v,d:Math.abs(v-it.a),pts:0});
+  });
+  rows.sort(function(a,b){return a.d-b.d});
+  var ds=[];rows.forEach(function(x){if(ds.indexOf(x.d)<0)ds.push(x.d)});
+  rows.forEach(function(x){var i=ds.indexOf(x.d);x.pts=i===0?2:(i===1?1:0)});
+  return rows;
+}
+function qPoints(r,q){
+  var R=ROUNDS[r],k=key(r,q),m={};
+  if(R.kind==="feud"){var f=S.feud[k];if(f&&f.claim)Object.keys(f.claim).forEach(function(i){var pid=f.claim[i];if(pid){m[pid]=(m[pid]||0)+(Number(i)===0?2:1)}})}
+  else if(R.kind==="est"){if(S.rev[k])estResult(r,q).forEach(function(x){if(x.pts)m[x.p.id]=x.pts})}
+  else m=S.awards[k]||{};
+  return m;
+}
+function totals(){
+  var t={},byR={};
+  S.players.forEach(function(p){t[p.id]=0;byR[p.id]=ROUNDS.map(function(){return 0})});
+  ROUNDS.forEach(function(R,r){R.items.forEach(function(_,q){var m=qPoints(r,q);Object.keys(m).forEach(function(pid){if(t[pid]===undefined)return;t[pid]+=m[pid];byR[pid][r]+=m[pid]})})});
+  return S.players.map(function(p){return{p:p,t:t[p.id],r:byR[p.id]}}).sort(function(a,b){return b.t-a.t||a.p.name.localeCompare(b.p.name)});
+}
+
+/* ===================== KLOK ===================== */
+function clockText(){
+  var N=ROUNDS.reduce(function(a,R){return a+R.items.length},0),pos=0;
+  ROUNDS.forEach(function(R,i){if(S.done[i])pos+=R.items.length;else if(S.screen==="q"&&i===S.r)pos+=S.q});
+  if(S.screen==="final")pos=N;
+  var m=Math.round(60*pos/N);
+  return m>=60?"00:00":"23:"+(m<10?"0":"")+m;
+}
+
+/* ===================== WEERGAVE ===================== */
+function topbar(){
+  var show=S.screen!=="setup";
+  var h='<div class="ribbon"></div><div class="top"><div class="logo">Oud &amp; Nieuw Quiz<small>2026 TERUGBLIK</small></div>';
+  if(show){
+    h+='<span class="pill clock" title="Tijd tot middernacht"><span>Richting 2027</span><b>'+clockText()+'</b></span>';
+    h+='<button class="btn ghost sm" data-act="board">Tussenstand</button>';
+    if(S.screen!=="menu")h+='<button class="btn ghost sm" data-act="menu">Menu</button>';
+  }
+  return h+'</div>';
+}
+function render(){
+  var h=topbar();
+  if(S.screen==="setup")h+=vSetup();
+  else if(S.screen==="menu")h+=vMenu();
+  else if(S.screen==="intro")h+=vIntro();
+  else if(S.screen==="q")h+=vQuestion();
+  else if(S.screen==="rend")h+=vRoundEnd();
+  else if(S.screen==="final")h+=vFinal();
+  if(board)h+=vBoard();
+  document.getElementById("app").innerHTML=h;
+  save();
+}
+function vSetup(){
+  var h='<div class="hero"><h1>Het jaar<br>in quiz</h1><p>Zes rondes over 2026. Een quizmaster bedient dit scherm, de rest schrijft de antwoorden op. Wie zitten er aan tafel?</p></div>';
+  h+='<div class="card"><div class="row"><input type="text" id="pn" class="grow" placeholder="Naam van een speler" maxlength="20" aria-label="Naam van een speler" autocomplete="off"><button class="btn" data-act="add">Toevoegen</button></div>';
+  h+='<div class="names">'+S.players.map(function(p){return'<span class="name">'+esc(p.name)+'<button data-act="del" data-p="'+p.id+'" aria-label="Verwijder '+esc(p.name)+'">×</button></span>'}).join("")+'</div>';
+  h+='<div class="row"><button class="btn pink" data-act="start"'+(S.players.length<2?" disabled style='opacity:.45;cursor:not-allowed'":"")+'>Start de quiz</button><button class="btn ghost" data-act="demo">Vul voorbeeldnamen in</button><span class="muted">'+(S.players.length<2?"Voeg minstens 2 spelers toe.":S.players.length+" spelers")+'</span></div></div>';
+  return h;
+}
+function vMenu(){
+  var h='<div class="row"><h2 style="font-size:clamp(30px,5vw,48px)">Kies een ronde</h2><span class="muted grow">Speel ze in volgorde of kies zelf.</span><button class="btn ghost sm" data-act="reset">'+(resetArm?"Zeker weten? Tik nogmaals":"Nieuw spel")+'</button></div><div class="menu">';
+  ROUNDS.forEach(function(R,i){
+    h+='<button class="rc'+(S.done[i]?" done":"")+'" style="--c:'+R.color+'" data-act="open" data-r="'+i+'"><span class="tag">'+(S.done[i]?"Gespeeld":R.items.length+" vragen")+'</span><span class="num">'+(i+1)+'</span><h3>'+esc(R.title)+'</h3><p>'+esc(R.blurb)+'</p></button>';
+  });
+  h+='</div>';
+  var allDone=ROUNDS.every(function(_,i){return S.done[i]});
+  h+='<div class="row">'+(allDone?'<button class="btn pink" data-act="final">Naar de eindstand</button>':'')+'</div>';
+  h+=scoreTable(true);
+  return h;
+}
+function vIntro(){
+  var R=ROUNDS[S.r];
+  var h='<div class="stage" style="padding-top:10px"><div class="big" style="color:'+R.color+'">Ronde '+(S.r+1)+'</div><h1 class="q" style="font-size:clamp(40px,7vw,84px)">'+esc(R.title)+'</h1>';
+  h+='<div class="card" style="border-color:'+R.color+'"><h3 style="font-size:26px;margin-bottom:10px">Spelregels</h3><p style="margin:0;font-size:22px;line-height:1.45">'+esc(R.rules)+'</p>'+(R.note?'<p class="muted" style="margin:12px 0 0">'+esc(R.note)+'</p>':'')+'</div>';
+  h+='<div class="nav"><button class="btn pink" data-act="go">Start ronde</button><button class="btn ghost" data-act="menu">Terug naar het menu</button></div></div>';
+  return h;
+}
+function kick(R,total){
+  var pct=Math.round((S.q+1)/total*100);
+  return '<div class="kick"><span style="color:'+R.color+';font-weight:700">Ronde '+(S.r+1)+' · '+esc(R.title)+'</span><span>Vraag '+(S.q+1)+' van '+total+'</span><div class="bar"><i style="width:'+pct+'%"></i></div></div>';
+}
+function chips(k,max){
+  var m=S.awards[k]||{};
+  return '<div class="chips">'+S.players.map(function(p){var v=m[p.id]||0;return'<span class="pc'+(v?" on":"")+'"><button class="m" data-act="dec" data-p="'+p.id+'" aria-label="Min een punt voor '+esc(p.name)+'">−</button><span>'+esc(p.name)+'</span><span class="v">'+v+'</span><button data-act="inc" data-p="'+p.id+'" data-max="'+max+'" aria-label="Een punt erbij voor '+esc(p.name)+'">+</button></span>'}).join("")+'</div>';
+}
+function dockNav(R,last){
+  return '<div class="nav"><button class="btn ghost sm" data-act="prev"'+(S.q===0?" disabled style='opacity:.4'":"")+'>Vorige</button><button class="btn sm" data-act="next">'+(last?"Einde ronde":"Volgende vraag")+'</button><span class="muted">Pijltjes en spatiebalk werken ook.</span></div>';
+}
+function vQuestion(){
+  var R=ROUNDS[S.r],it=R.items[S.q],k=key(S.r,S.q),rev=!!S.rev[k],total=R.items.length,last=S.q===total-1;
+  var h='<div class="stage">'+kick(R,total),dock="";
+  if(R.kind==="mc"||R.kind==="quote"){
+    h+='<div class="q'+(R.kind==="quote"?" quote":"")+'">'+esc(it.q)+'</div><div class="opts">';
+    var pm=perm(S.r,S.q,it.o.length),ca=pm.indexOf(it.a);
+    pm.forEach(function(oi,i){h+='<div class="opt'+(rev?(i===ca?" good":" dim"):"")+'" style="--c:'+COL[i]+'"><span class="l">'+LET[i]+'</span>'+esc(it.o[oi])+'</div>'});
+    h+='</div>';
+    if(rev)h+='<div class="reveal"><b>'+LET[ca]+': '+esc(it.o[it.a])+'.</b> '+esc(it.f)+'</div>';
+    else h+='<div><button class="btn pink" data-act="reveal">Toon antwoord</button></div>';
+    dock=chips(k,R.max);
+  }else if(R.kind==="ai"){
+    h+='<div class="ai">'+esc(it.h)+'</div>';
+    if(rev)h+='<div class="reveal'+(it.real?"":" bad")+'"><div class="verdict"><b>'+(it.real?"ECHT":"VERZONNEN")+'</b></div><div style="margin-top:8px">'+esc(it.n)+'</div></div>';
+    else h+='<div><button class="btn pink" data-act="reveal">Echt of verzonnen?</button></div>';
+    dock=chips(k,R.max);
+  }else if(R.kind==="music"){
+    var prev=S.q>0?lastLetter(R.items[S.q-1].artist):null;
+    h+='<div class="row"><div class="big">Nummer '+(S.q+1)+' van '+total+'</div></div>';
+    h+='<div class="card"><div class="muted" style="text-align:center;font-weight:600">'+(prev?"De artiest begint met de letter":"Dit is het startnummer, geen letter nodig")+'</div><div class="letter">'+(prev||"?")+'</div></div>';
+    h+='<div class="chain" aria-label="Ketting">';
+    R.items.forEach(function(x,i){var on=i<S.q||(i===S.q&&rev);h+='<i class="'+(on?"on":(i===S.q?"cur":""))+'">'+(on?lastLetter(x.artist):(i===S.q?(prev||"?"):"·"))+'</i>'});
+    h+='</div>';
+    var link="https://open.spotify.com/search/"+encodeURIComponent(it.artist+" "+it.title);
+    if(rev)h+='<div class="reveal"><b>'+esc(it.artist)+' – '+esc(it.title)+'</b>'+(it.note?' <span class="muted">'+esc(it.note)+'</span>':'')+'<br>Eindigt op <b>'+lastLetter(it.artist)+'</b>'+(S.q<total-1?', dus de volgende artiest begint met een '+lastLetter(it.artist)+'.':'.')+'</div>';
+    else h+='<div class="row"><button class="btn pink" data-act="reveal">Toon antwoord</button><a class="spot" href="'+link+'" target="_blank" rel="noopener">Open dit nummer in Spotify (quizmaster)</a></div>';
+    if(rev)h+='<div><a class="spot" href="'+link+'" target="_blank" rel="noopener">Open in Spotify</a></div>';
+    dock=chips(k,R.max);
+  }else if(R.kind==="feud"){
+    var f=S.feud[k]||{open:{},claim:{},x:0};
+    h+='<div class="q">'+esc(it.q)+'</div><div class="feud">';
+    it.a.forEach(function(a,i){
+      var open=!!f.open[i];
+      h+='<button class="cell '+(open?"open":"closed")+'" data-act="cell" data-i="'+i+'"><span class="n">'+(i+1)+'</span><span class="t">'+(open?esc(a):"· · · · · ·")+'</span><span class="p">'+(open?(i===0?2:1)+" pt":"")+'</span></button>';
+      if(open){h+='<div class="claim">'+S.players.map(function(p){var on=f.claim[i]===p.id;return'<button class="pc'+(on?" on":"")+'" data-act="claim" data-i="'+i+'" data-p="'+p.id+'" aria-pressed="'+on+'">'+esc(p.name)+(on?" ✓":"")+'</button>'}).join("")+'</div>'}
+    });
+    h+='</div><div class="row"><div class="xs" aria-label="Fouten">'+[0,1,2].map(function(i){return'<span class="x'+(f.x>i?"":" off")+'">X</span>'}).join("")+'</div><button class="btn cyan sm" data-act="strike">Fout antwoord</button><button class="btn ghost sm" data-act="openall">Toon alle antwoorden</button></div>';
+  }else if(R.kind==="est"){
+    h+='<div class="q">'+esc(it.q)+'</div>';
+    var g=(S.est[k]&&S.est[k].g)||{};
+    if(!rev){
+      h+='<div class="card"><div class="muted" style="margin-bottom:10px;font-weight:600">Vul de schatting van iedereen in ('+esc(it.u)+')</div><div class="guess">'+S.players.map(function(p){return'<label>'+esc(p.name)+'<input type="text" inputmode="decimal" data-guess="'+p.id+'" value="'+esc(g[p.id]===undefined?"":g[p.id])+'" autocomplete="off"></label>'}).join("")+'</div></div>';
+      h+='<div><button class="btn pink" data-act="reveal">Onthul het antwoord</button></div>';
+    }else{
+      h+='<div class="card" style="text-align:center"><div class="muted" style="font-weight:600">Het juiste antwoord</div><div class="big">'+nl(it.a)+' <span style="font-size:.45em">'+esc(it.u)+'</span></div></div>';
+      var rows=estResult(S.r,S.q);
+      h+='<div class="res">'+(rows.length?rows.map(function(x){return'<div class="'+(x.pts===2?"w":"")+'"><span>'+esc(x.p.name)+'</span><span class="muted">'+nl(x.v)+(x.d?" · "+nl(Math.round(x.d*100)/100)+" ernaast":" · precies goed")+'</span><em>'+(x.pts?"+"+x.pts:"")+'</em></div>'}).join(""):'<div>Er zijn geen schattingen ingevuld.</div>')+'</div>';
+      h+='<div class="reveal">'+esc(it.f)+'</div>';
+    }
+  }
+  h+='</div><div class="dock">'+dock+dockNav(R,last)+'</div>';
+  return h;
+}
+function scoreTable(compact){
+  var tt=totals();if(!tt.length)return"";
+  var top=tt[0].t;
+  return '<div class="card"><h3 style="font-size:28px;margin-bottom:6px">Tussenstand</h3><table class="board">'+tt.map(function(x,i){
+    var rank=1+tt.filter(function(y){return y.t>x.t}).length;
+    return'<tr class="'+(x.t===top&&top>0?"first":"")+'"><td>'+rank+'</td><td>'+esc(x.p.name)+(compact?"":'<span class="sub">'+x.r.map(function(v,j){return"R"+(j+1)+": "+v}).join(" · ")+'</span>')+'</td><td>'+x.t+'</td></tr>'}).join("")+'</table></div>';
+}
+function vBoard(){return'<div class="modal" data-act="closeboard"><div class="card" data-keep="1">'+scoreTable(false).replace('class="card"','style="border:0;padding:0"')+'<div style="margin-top:14px"><button class="btn" data-act="closeboard">Sluiten</button></div></div></div>'}
+function vRoundEnd(){
+  var R=ROUNDS[S.r],tt=totals();
+  var rows=tt.slice().sort(function(a,b){return b.r[S.r]-a.r[S.r]});
+  var h='<div class="stage"><div class="big" style="color:'+R.color+'">Ronde '+(S.r+1)+' klaar</div><h1 class="q">'+esc(R.title)+'</h1>';
+  h+='<div class="card"><h3 style="font-size:26px;margin-bottom:6px">Punten in deze ronde</h3><table class="board">'+rows.map(function(x,i){return'<tr class="'+(i===0&&x.r[S.r]>0?"first":"")+'"><td>'+(i+1)+'</td><td>'+esc(x.p.name)+'</td><td>+'+x.r[S.r]+'</td></tr>'}).join("")+'</table></div>';
+  h+=scoreTable(false);
+  var allDone=ROUNDS.every(function(_,i){return S.done[i]});
+  h+='<div class="nav">'+(allDone?'<button class="btn pink" data-act="final">Naar de eindstand</button>':'<button class="btn pink" data-act="menu">Volgende ronde kiezen</button>')+'</div></div>';
+  return h;
+}
+function vFinal(){
+  var tt=totals(),h='<div class="stage"><div class="hero" style="padding-bottom:0"><h1 style="font-size:clamp(40px,8vw,92px)">Gelukkig<br>Nieuwjaar!</h1><p>Het is middernacht en de eindstand van 2026 staat vast.</p></div>';
+  var top=tt.slice(0,3),order=[];
+  if(top[1])order.push({x:top[1],rank:2,hgt:150,c:"#cfd6ff"});
+  if(top[0])order.push({x:top[0],rank:1,hgt:220,c:"#ffc93c"});
+  if(top[2])order.push({x:top[2],rank:3,hgt:110,c:"#ff9a5c"});
+  h+='<div class="podium">'+order.map(function(o){return'<div class="pod"><div class="sc">'+o.x.t+' pt</div><div class="nm">'+esc(o.x.p.name)+'</div><div class="blk" style="height:'+o.hgt+'px;background:'+o.c+'">'+o.rank+'</div></div>'}).join("")+'</div>';
+  h+=scoreTable(false);
+  h+='<div class="nav"><button class="btn pink" data-act="boom">Meer vuurwerk</button><button class="btn ghost" data-act="menu">Terug naar het menu</button></div></div>';
+  return h;
+}
+
+/* ===================== ACTIES ===================== */
+function addPlayer(){
+  var el=document.getElementById("pn");if(!el)return;
+  var n=el.value.trim();if(!n)return;
+  if(S.players.some(function(p){return p.name.toLowerCase()===n.toLowerCase()})){el.value="";return}
+  if(S.players.length>=12)return;
+  S.players.push({id:"p"+Date.now().toString(36)+Math.floor(Math.random()*999),name:n});
+  render();var e2=document.getElementById("pn");if(e2)e2.focus();
+}
+function goQ(q){S.q=q;render();window.scrollTo(0,0)}
+function next(){
+  var R=ROUNDS[S.r];
+  if(S.q<R.items.length-1)goQ(S.q+1);
+  else{S.done[S.r]=true;S.screen="rend";render();window.scrollTo(0,0);burst(3)}
+}
+function prev(){if(S.q>0)goQ(S.q-1)}
+function reveal(){var k=key(S.r,S.q);S.rev[k]=true;render();if(ROUNDS[S.r].kind==="est")burst(1)}
+function act(e){
+  var t=e.target.closest("[data-act]");if(!t)return;
+  var a=t.getAttribute("data-act"),pid=t.getAttribute("data-p"),k=key(S.r,S.q);
+  if(a==="closeboard"){if(e.target.closest("[data-keep]")&&t.classList.contains("modal"))return;board=false;render();return}
+  if(a==="add")addPlayer();
+  else if(a==="del"){S.players=S.players.filter(function(p){return p.id!==pid});render()}
+  else if(a==="demo"){S.players=["Anna","Bram","Chris","Daan","Eva","Fleur"].map(function(n,i){return{id:"d"+i,name:n}});render()}
+  else if(a==="start"){if(S.players.length>=2){S.screen="menu";render()}}
+  else if(a==="reset"){if(resetArm){resetArm=false;S={players:S.players,screen:"menu",r:0,q:0,awards:{},rev:{},feud:{},est:{},done:{}};render()}else{resetArm=true;render();setTimeout(function(){resetArm=false;if(S.screen==="menu")render()},4000)}}
+  else if(a==="menu"){S.screen="menu";board=false;render();window.scrollTo(0,0)}
+  else if(a==="board"){board=true;render()}
+  else if(a==="open"){S.r=Number(t.getAttribute("data-r"));S.q=0;S.screen="intro";render();window.scrollTo(0,0)}
+  else if(a==="go"){S.q=0;S.screen="q";render();window.scrollTo(0,0)}
+  else if(a==="next")next();
+  else if(a==="prev")prev();
+  else if(a==="reveal")reveal();
+  else if(a==="inc"){var mx=Number(t.getAttribute("data-max"))||1,m=S.awards[k]=S.awards[k]||{};m[pid]=Math.min(mx,(m[pid]||0)+1);render()}
+  else if(a==="dec"){var m2=S.awards[k]=S.awards[k]||{};m2[pid]=Math.max(0,(m2[pid]||0)-1);render()}
+  else if(a==="cell"){var f=S.feud[k]=S.feud[k]||{open:{},claim:{},x:0},i=Number(t.getAttribute("data-i"));f.open[i]=!f.open[i];if(!f.open[i])delete f.claim[i];render()}
+  else if(a==="claim"){var f2=S.feud[k],j=Number(t.getAttribute("data-i"));f2.claim[j]=f2.claim[j]===pid?null:pid;render()}
+  else if(a==="strike"){var f3=S.feud[k]=S.feud[k]||{open:{},claim:{},x:0};f3.x=(f3.x+1)%4;render()}
+  else if(a==="openall"){var f4=S.feud[k]=S.feud[k]||{open:{},claim:{},x:0};ROUNDS[S.r].items[S.q].a.forEach(function(_,n){f4.open[n]=true});render()}
+  else if(a==="final"){S.screen="final";render();window.scrollTo(0,0);burst(8)}
+  else if(a==="boom")burst(8);
+}
+document.addEventListener("click",act);
+document.addEventListener("input",function(e){
+  var g=e.target.getAttribute&&e.target.getAttribute("data-guess");
+  if(g){var k=key(S.r,S.q);S.est[k]=S.est[k]||{g:{}};S.est[k].g[g]=e.target.value;save()}
+});
+document.addEventListener("keydown",function(e){
+  if(e.target.tagName==="INPUT"){if(e.key==="Enter"&&e.target.id==="pn"){e.preventDefault();addPlayer()}return}
+  if(S.screen!=="q"||board)return;
+  var R=ROUNDS[S.r],k=key(S.r,S.q);
+  if(e.key==="ArrowRight"){e.preventDefault();next()}
+  else if(e.key==="ArrowLeft"){e.preventDefault();prev()}
+  else if(e.key===" "&&R.kind!=="feud"&&!S.rev[k]&&e.target.tagName!=="BUTTON"){e.preventDefault();reveal()}
+});
+
+/* ===================== VUURWERK ===================== */
+var cv=document.getElementById("fx"),cx=cv.getContext("2d"),P=[],W=0,H=0,DPR=Math.min(window.devicePixelRatio||1,2);
+var still=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var PAL=["#ffc93c","#ff4d9d","#38d9ff","#5cf2a6","#fff6e3","#b48cff"];
+function size(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener("resize",size);size();
+function fire(x,y,n,c){for(var i=0;i<n;i++){var a=Math.PI*2*i/n+Math.random()*.2,s=1.5+Math.random()*3.6;P.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,d:.012+Math.random()*.01,c:c,r:2+Math.random()*2,g:.04,t:"s"})}}
+function confetti(n){for(var i=0;i<n;i++)P.push({x:Math.random()*W,y:-20-Math.random()*H*.4,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,l:1,d:.004,c:PAL[i%PAL.length],r:6+Math.random()*6,g:.01,t:"c",a:Math.random()*6,va:(Math.random()-.5)*.3})}
+function burst(n){if(still)return;for(var i=0;i<n;i++)setTimeout(function(){fire(W*(.15+Math.random()*.7),H*(.12+Math.random()*.4),60,PAL[Math.floor(Math.random()*PAL.length)])},i*260);confetti(n*14)}
+function tick(){
+  cx.clearRect(0,0,W,H);
+  for(var i=P.length-1;i>=0;i--){var p=P[i];p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.992;p.l-=p.d;
+    if(p.l<=0||p.y>H+30){P.splice(i,1);continue}
+    cx.globalAlpha=Math.max(0,Math.min(1,p.l*1.4));cx.fillStyle=p.c;
+    if(p.t==="c"){p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()}
+    else{cx.beginPath();cx.arc(p.x,p.y,p.r*p.l+.5,0,6.283);cx.fill()}}
+  cx.globalAlpha=1;requestAnimationFrame(tick);
+}
+if(!still){tick();setInterval(function(){if(P.length<200&&!document.hidden)fire(Math.random()*W,H*(.1+Math.random()*.35),36,PAL[Math.floor(Math.random()*PAL.length)])},3200)}
+
+render();
+</script>
+</body>
+</html>
