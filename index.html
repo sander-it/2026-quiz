@@ -19,6 +19,7 @@ body{background:radial-gradient(1200px 700px at 80% -10%,#2b2a8f55,transparent 6
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
+<div id="spwrap" aria-hidden="true"></div>
 <style>
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 #app{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 20px 40px;min-height:100vh;display:flex;flex-direction:column;gap:18px}
@@ -122,6 +123,12 @@ input[type=text]{font-family:var(--body);font-size:20px;font-weight:500;color:va
 .pod .blk{width:min(28vw,200px);display:grid;place-items:center;border-radius:20px 20px 0 0;font-family:var(--display);color:#1a1340;font-size:60px}
 .pod .nm{font-weight:700;font-size:clamp(20px,3vw,30px)}
 .pod .sc{font-family:var(--display);color:var(--gold);font-size:28px}
+#spwrap{position:fixed;right:0;bottom:0;width:320px;height:80px;opacity:.001;pointer-events:none;z-index:-1;overflow:hidden}
+#spwrap iframe{width:320px;height:80px;border:0}
+.player{display:flex;flex-direction:column;gap:12px;border-color:var(--cyan)}
+.player .st{font-weight:600;color:var(--cyan)}
+.player .warn{color:var(--coral);font-weight:600;line-height:1.45}
+.player .tiny{font-size:15px;line-height:1.45}
 .spot{color:var(--cyan);font-weight:700}
 @media (max-width:640px){.claim{margin-left:0}.dock{margin:0 -20px}}
 </style>
@@ -182,19 +189,19 @@ var ROUNDS = [
   {q:"Wij bereiken meer dan schreeuwers.",o:["Rob Jetten","Geert Wilders","Frans Timmermans","Mark Rutte"],a:0,f:"Uit zijn optimistische speech op het D66-jubileumcongres."}
   ]},
 { id:"muziek", title:"De artiestenketting", kind:"music", color:"#5cf2a6", max:2,
-  blurb:"10 nummers. De laatste letter van de ene artiest is de eerste letter van de volgende.",
-  rules:"Draai het fragment af in Spotify (de link staat bij elk nummer). Spelers schrijven artiest en titel op. De letter op het scherm helpt: dat is de eerste letter van de artiest. 1 punt voor de artiest, 1 punt voor de titel.",
+  blurb:"10 nummers uit 2026. De laatste letter van de ene artiest is de eerste letter van de volgende.",
+  rules:"Je hoort een stukje van een nummer, zonder titel en artiest, vanaf een willekeurig punt in het nummer. De letter op het scherm is de eerste letter van de artiest. Schrijf artiest en titel op: 1 punt voor de artiest en 1 punt voor de titel.",
   items:[
-  {artist:"Bruno Mars",title:"I Just Might",note:"Nummer 1 op de Nederlandse radio begin 2026."},
-  {artist:"Shakira",title:"Dai Dai",note:"Het WK-nummer, met Burna Boy."},
-  {artist:"Adele",title:"Rolling in the Deep",note:""},
-  {artist:"Eminem",title:"Lose Yourself",note:""},
-  {artist:"Michael Jackson",title:"Billie Jean",note:"Dit jaar terug door de film Michael."},
-  {artist:"Nelly",title:"Hot in Herre",note:""},
-  {artist:"Yves Berendse",title:"Terug in de tijd",note:"Nummer 1 van de Top 100 van Noord-Holland."},
-  {artist:"Ed Sheeran",title:"Shape of You",note:""},
-  {artist:"Nirvana",title:"Smells Like Teen Spirit",note:""},
-  {artist:"Abba",title:"Dancing Queen",note:"Laatste schakel, geen vervolg."}
+  {artist:"Shakira",feat:"Burna Boy",title:"Dai Dai",sp:"0kosUz0jePvjiz4ctmR6wL",note:"Het officiële lied van het WK 2026."},
+  {artist:"Alex Warren",title:"Fever Dream",sp:"7ogpGbKc4Io6NCU6ydxXwZ",note:"Zijn eerste single van 2026."},
+  {artist:"Nick Jonas",title:"Gut Punch",sp:"0kG4t24uQCfcC1aZL3LyFu",note:"Kwam op 1 januari uit."},
+  {artist:"Snelle",title:"Laat Het Licht Aan",sp:"3m7590UqY1VXNtF6axoWj1",note:"Over dementie, van het album Binnenspiegel."},
+  {artist:"Ella Langley",title:"Be Her",sp:"05CjWFAcAlY6O9po6Qwakk",note:"Geschreven met HARDY, van het album Dandelion."},
+  {artist:"Yves Berendse",title:"Misschien Is Het Tijd",sp:"1VFuRaIFb4G5Hu8FW4apOV",note:"Kwam eind juni uit."},
+  {artist:"Emma Heesters",title:"Hartenbreker",sp:"5MJEH4CwlbbsSjNR5k1k4s",note:"Haar single-girl-summer-nummer."},
+  {artist:"Sienna Spiro",title:"Great Expectation",sp:"7ujApz6iFP3PmKIDGcaGbe",note:"Haar eerste nummer 1 in de Britse hitlijst."},
+  {artist:"Oscar and the Wolf",feat:"S10",title:"Safe and Sound",sp:"1rPiYTqwFEgpIw9F1Anu0d",note:"Met S10, bekend van het Songfestival van 2022."},
+  {artist:"FLO",title:"Leak It",sp:"4dVFXgnyD7eF61QUrh1UoZ",note:"Hun grootste Britse hit tot nu toe. Laatste schakel, geen vervolg."}
   ]},
 { id:"schat", title:"Inschattingsronde", kind:"est", color:"#ff6b5e", max:2,
   blurb:"15 getallen die je moet schatten. Dichtbij is goed, precies is beter.",
@@ -312,6 +319,7 @@ function render(){
   else if(S.screen==="final")h+=vFinal();
   if(board)h+=vBoard();
   document.getElementById("app").innerHTML=h;
+  spAfterRender();
   save();
 }
 function vSetup(){
@@ -373,10 +381,9 @@ function vQuestion(){
     h+='<div class="chain" aria-label="Ketting">';
     R.items.forEach(function(x,i){var on=i<S.q||(i===S.q&&rev);h+='<i class="'+(on?"on":(i===S.q?"cur":""))+'">'+(on?lastLetter(x.artist):(i===S.q?(prev||"?"):"·"))+'</i>'});
     h+='</div>';
-    var link="https://open.spotify.com/search/"+encodeURIComponent(it.artist+" "+it.title);
-    if(rev)h+='<div class="reveal"><b>'+esc(it.artist)+' – '+esc(it.title)+'</b>'+(it.note?' <span class="muted">'+esc(it.note)+'</span>':'')+'<br>Eindigt op <b>'+lastLetter(it.artist)+'</b>'+(S.q<total-1?', dus de volgende artiest begint met een '+lastLetter(it.artist)+'.':'.')+'</div>';
-    else h+='<div class="row"><button class="btn pink" data-act="reveal">Toon antwoord</button><a class="spot" href="'+link+'" target="_blank" rel="noopener">Open dit nummer in Spotify (quizmaster)</a></div>';
-    if(rev)h+='<div><a class="spot" href="'+link+'" target="_blank" rel="noopener">Open in Spotify</a></div>';
+    h+=playerCard();
+    if(rev)h+='<div class="reveal"><b>'+esc(it.artist)+(it.feat?' ft. '+esc(it.feat):'')+' – '+esc(it.title)+'</b>'+(it.note?' <span class="muted">'+esc(it.note)+'</span>':'')+'<br>Eindigt op <b>'+lastLetter(it.artist)+'</b>'+(S.q<total-1?', dus de volgende artiest begint met een '+lastLetter(it.artist)+'.':'.')+'</div>';
+    else h+='<div><button class="btn pink" data-act="reveal">Toon antwoord</button></div>';
     dock=chips(k,R.max);
   }else if(R.kind==="feud"){
     var f=S.feud[k]||{open:{},claim:{},x:0};
@@ -433,6 +440,106 @@ function vFinal(){
   return h;
 }
 
+/* ===================== MUZIEKSPELER (Spotify iFrame API) ===================== */
+/* De speler zit onzichtbaar op de pagina: je hoort alleen de muziek, titel en artiest blijven verborgen. */
+var PAGES_URL="https://sander-it.github.io/2026-quiz/";
+var SP={st:"idle",ctl:null,ready:false,key:null,start:{},want:null,pb:null,playing:false,warn:"",auto:true,started:false,seeks:0,synced:false,t0:0,why:""};
+function spRoll(){return 50+Math.floor(Math.random()*11)}
+function spFmt(s){return Math.floor(s/60)+":"+(s%60<10?"0":"")+(s%60)}
+function spCur(){var R=ROUNDS[S.r];return(S.screen==="q"&&R&&R.kind==="music")?R.items[S.q]:null}
+function spBlock(why){SP.st="blocked";SP.why=why;spUI()}
+function spEnsure(){
+  if(SP.st!=="idle")return;
+  var first=null;ROUNDS.forEach(function(R){if(!first&&R.kind==="music")first=R});
+  if(!first)return;
+  SP.st="loading";
+  window.onSpotifyIframeApiReady=function(api){
+    clearTimeout(SP.timer);
+    try{
+      var mount=document.createElement("div");document.getElementById("spwrap").appendChild(mount);
+      api.createController(mount,{uri:"spotify:track:"+first.items[0].sp,width:320,height:80},function(c){
+        SP.ctl=c;SP.st="ready";
+        c.addListener("ready",function(){SP.ready=true;spUI()});
+        c.addListener("playback_update",spOnPB);
+        spUI();
+      });
+    }catch(e){spBlock("fout")}
+  };
+  var s=document.createElement("script");s.src="https://open.spotify.com/embed/iframe-api/v1";s.async=true;
+  s.onerror=function(){spBlock("script")};
+  document.head.appendChild(s);
+  SP.timer=setTimeout(function(){if(SP.st==="loading")spBlock("timeout")},8000);
+}
+function spPlay(reroll){
+  var it=spCur();if(!it||!SP.ctl)return;
+  var k=key(S.r,S.q);
+  if(reroll||!SP.start[k])SP.start[k]=spRoll();
+  SP.key=k;SP.want={sp:it.sp,start:SP.start[k]};SP.seeks=0;SP.synced=false;SP.warn="";SP.pb=null;SP.playing=false;SP.started=true;SP.t0=Date.now();
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:"Muziekronde",artist:"Oud & Nieuw Quiz"})}catch(e){}
+  try{SP.ctl.loadUri("spotify:track:"+it.sp,false,SP.want.start);SP.ctl.play()}catch(e){SP.warn="fout"}
+  spUI();
+}
+function spToggle(){
+  var it=spCur();if(!it||!SP.ctl)return;
+  if(SP.key===key(S.r,S.q)&&SP.pb){try{SP.ctl.togglePlay()}catch(e){}return}
+  spPlay(false);
+}
+function spStop(){
+  if(SP.ctl&&SP.playing){try{SP.ctl.pause()}catch(e){}}
+  SP.playing=false;SP.key=null;SP.pb=null;SP.want=null;
+}
+function spOnPB(e){
+  if(!SP.key||Date.now()-SP.t0<600)return;
+  var d=(e&&e.data)||{};
+  SP.pb={paused:!!d.isPaused,buf:!!d.isBuffering,pos:d.position||0,dur:d.duration||0};
+  SP.playing=!SP.pb.paused;
+  if(SP.want&&!SP.synced&&!SP.pb.paused&&!SP.pb.buf&&SP.pb.dur){
+    if(SP.pb.dur<45000){SP.warn="preview";SP.synced=true}
+    else if(SP.pb.pos<SP.want.start*1000-3000&&SP.seeks<3){SP.seeks++;try{SP.ctl.seek(SP.want.start)}catch(x){}}
+    else SP.synced=true;
+  }
+  spUI();
+}
+function spAfterRender(){
+  var it=spCur(),k=it?key(S.r,S.q):null;
+  if(it)spEnsure();
+  else SP.started=false;
+  if(SP.key&&SP.key!==k)spStop();
+  spUI();
+}
+function spUI(){
+  var fr=document.querySelector("#spwrap iframe");if(fr)fr.setAttribute("title","Audiospeler");
+  var b=document.getElementById("spbtn");if(!b)return;
+  var it=spCur(),k=key(S.r,S.q),here=SP.key===k,txt,dis=false;
+  if(SP.st==="blocked"){txt="Speler niet beschikbaar";dis=true}
+  else if(SP.st!=="ready"){txt="Speler laden…";dis=true}
+  else if(here&&SP.playing)txt="⏸ Pauze";
+  else if(here&&SP.pb&&SP.pb.paused&&SP.pb.pos>0)txt="▶ Hervat";
+  else txt="▶ Speel fragment";
+  b.textContent=txt;b.disabled=dis;b.style.opacity=dis?".5":"";
+  var nb=document.getElementById("spnew");if(nb){nb.disabled=dis;nb.style.opacity=dis?".5":""}
+  var ab=document.getElementById("spautob");if(ab)ab.textContent="Volgend nummer automatisch: "+(SP.auto?"aan":"uit");
+  var s=document.getElementById("spstat");if(s)s.textContent=(here&&SP.playing)?"Speelt…":(here&&SP.pb&&SP.pb.buf?"Laden…":"");
+  var inf=document.getElementById("spinfo");
+  if(inf){var st=SP.start[k];inf.textContent=st?("Startpunt van dit fragment: "+spFmt(st)+". Er is geen titel of artiest te zien."):"Het fragment begint op een willekeurig punt tussen 0:50 en 1:00, zonder titel of artiest."}
+  var f=document.getElementById("spfb");if(!f)return;
+  var h="";
+  if(SP.st==="blocked"){
+    h+='<div class="warn">De Spotify-speler kon niet laden. Dat gebeurt in de artifact-weergave (die blokkeert externe spelers) en soms door een adblocker. Open de quiz via <a class="spot" href="'+PAGES_URL+'" target="_blank" rel="noopener">'+PAGES_URL+'</a> om de muziek hier af te spelen.</div>';
+    if(it)h+='<div class="tiny muted">Noodoptie: <a class="spot" href="https://open.spotify.com/track/'+esc(it.sp)+'" target="_blank" rel="noopener">open dit nummer in Spotify</a>. Let op: dat tabblad toont wel de titel. Spoel zelf naar '+spFmt(SP.start[k]||spRoll())+'.</div>';
+  }else if(SP.warn==="preview"&&here){
+    h+='<div class="warn">Je hoort maar 30 seconden vanaf het begin. Dat gebeurt als je in deze browser niet bent ingelogd bij Spotify. Log in op open.spotify.com met je Premium-account, ververs deze pagina en probeer opnieuw.</div>';
+  }else if(SP.warn==="fout"&&here){
+    h+='<div class="warn">Afspelen lukte niet. Probeer nog eens op Speel te drukken.</div>';
+  }else{
+    h+='<div class="tiny muted">Quizmaster: log in bij Spotify (Premium) in deze browser, anders hoor je maar 30 seconden. Zet het geluid van dit tabblad aan.</div>';
+  }
+  f.innerHTML=h;
+}
+function playerCard(){
+  return '<div class="card player"><div class="row"><button id="spbtn" class="btn pink" data-act="spplay">▶ Speel fragment</button><button id="spnew" class="btn ghost sm" data-act="spnew">Ander punt</button><button id="spautob" class="btn ghost sm" data-act="spauto"></button><span id="spstat" class="st" aria-live="polite"></span></div><div class="muted" id="spinfo"></div><div id="spfb"></div></div>';
+}
+
 /* ===================== ACTIES ===================== */
 function addPlayer(){
   var el=document.getElementById("pn");if(!el)return;
@@ -445,7 +552,7 @@ function addPlayer(){
 function goQ(q){S.q=q;render();window.scrollTo(0,0)}
 function next(){
   var R=ROUNDS[S.r];
-  if(S.q<R.items.length-1)goQ(S.q+1);
+  if(S.q<R.items.length-1){goQ(S.q+1);if(R.kind==="music"&&SP.auto&&SP.started&&SP.ctl)spPlay(false)}
   else{S.done[S.r]=true;S.screen="rend";render();window.scrollTo(0,0);burst(3)}
 }
 function prev(){if(S.q>0)goQ(S.q-1)}
@@ -472,6 +579,9 @@ function act(e){
   else if(a==="claim"){var f2=S.feud[k],j=Number(t.getAttribute("data-i"));f2.claim[j]=f2.claim[j]===pid?null:pid;render()}
   else if(a==="strike"){var f3=S.feud[k]=S.feud[k]||{open:{},claim:{},x:0};f3.x=(f3.x+1)%4;render()}
   else if(a==="openall"){var f4=S.feud[k]=S.feud[k]||{open:{},claim:{},x:0};ROUNDS[S.r].items[S.q].a.forEach(function(_,n){f4.open[n]=true});render()}
+  else if(a==="spplay")spToggle();
+  else if(a==="spnew")spPlay(true);
+  else if(a==="spauto"){SP.auto=!SP.auto;spUI()}
   else if(a==="final"){S.screen="final";render();window.scrollTo(0,0);burst(8)}
   else if(a==="boom")burst(8);
 }
