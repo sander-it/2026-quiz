@@ -919,7 +919,7 @@ function act(e){
   else if(a==="menu"){S.screen="menu";board=false;render();window.scrollTo(0,0)}
   else if(a==="board"){board=true;render()}
   else if(a==="open"){S.r=Number(t.getAttribute("data-r"));S.q=0;S.screen="intro";render();window.scrollTo(0,0)}
-  else if(a==="go"){S.q=0;S.screen="q";render();window.scrollTo(0,0)}
+  else if(a==="go"){if(ROUNDS[S.r].kind==="feud"){ROUNDS[S.r].items.forEach(function(_,i){delete S.feud[key(S.r,i)]})}S.q=0;S.screen="q";render();window.scrollTo(0,0)}
   else if(a==="next")next();
   else if(a==="prev")prev();
   else if(a==="reveal")reveal();
