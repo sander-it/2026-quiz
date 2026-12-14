@@ -98,6 +98,16 @@ input[type=text]{font-family:var(--body);font-size:20px;font-weight:500;color:va
 .cell .p{margin-left:auto;font-family:var(--display);font-size:26px;color:var(--gold)}
 .cell.open{background:linear-gradient(180deg,#145a6e,#0e3a4a);border-color:var(--mint)}
 .cell.closed .t{letter-spacing:6px;color:#6d73c8}
+.fdtype{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.fdtype input{flex:1;min-width:220px;font-size:24px}
+.fdmsg{min-height:1.4em;margin:6px 2px 0;font-weight:600;color:var(--mint)}
+.fdmsg.no{color:var(--coral)}
+.cell.pop{animation:fdflip .7s cubic-bezier(.2,.9,.25,1.15) both;transform-origin:50% 50%}
+.cell.pop .p{animation:fdpts .9s .35s ease-out both}
+.shake{animation:fdshake .42s ease-in-out}
+@keyframes fdflip{0%{transform:perspective(700px) rotateX(-92deg);box-shadow:0 0 0 0 rgba(92,242,166,.0);filter:brightness(1.8)}55%{transform:perspective(700px) rotateX(10deg);box-shadow:0 0 0 10px rgba(92,242,166,.35)}100%{transform:perspective(700px) rotateX(0);box-shadow:0 0 0 0 rgba(92,242,166,0);filter:none}}
+@keyframes fdpts{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.35);opacity:1}100%{transform:scale(1)}}
+@keyframes fdshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
 .claim{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 6px 60px}
 .claim .pc{padding:3px 12px;font-size:16px;cursor:pointer;font-family:var(--body);color:var(--ink)}
 .xs{display:flex;gap:8px;align-items:center}
@@ -183,7 +193,7 @@ var ROUNDS = [
   ]},
 { id:"feud", title:"Google Family Feud", kind:"feud", color:"#ff4d9d", max:2,
   blurb:"6 vragen waar de top-antwoorden uit Google Year in Search 2026 komen.",
-  rules:"Lees de vraag voor. Spelers roepen om de beurt een antwoord. Tik op een rij om hem te onthullen en kies wie het raadde. Plek 1 levert 6 punten op, plek 2 levert 5 punten op, en zo door tot plek 6 met 1 punt. Drie fouten: de beurt gaat over.",
+  rules:"Lees de vraag voor. Spelers roepen om de beurt een antwoord. Tik op een rij om hem te onthullen en kies wie het raadde. Plek 1 levert 6 punten op, plek 2 levert 5 punten op, en zo door tot plek 6 met 1 punt. Typ een antwoord in de balk onder de lijst: staat het erbij, dan draait die rij om. Je kunt rijen ook nog met de hand openen. Drie fouten: de beurt gaat over.",
   note:"Quizmaster: open het spiekbriefje op je eigen telefoon (knop hieronder), daar staan alle antwoorden. De volgorde is gebaseerd op de Google Year in Search 2026 voor Nederland (trending, niet per se het meest gezocht).",
   items:[
   {q:"Noem een Nederlandse sporter waar Nederland dit jaar veel naar googelde.",a:["Virgil van Dijk","Jutta Leerdam","Memphis Depay","Femke Kok","Kjeld Nuis","Rico Verhoeven"]},
@@ -303,6 +313,35 @@ function estResult(r,q){
   var ds=[];rows.forEach(function(x){if(ds.indexOf(x.d)<0)ds.push(x.d)});
   rows.forEach(function(x){var i=ds.indexOf(x.d);x.pts=i===0?2:(i===1?1:0)});
   return rows;
+}
+var fdPop=null,fdShake=false,fdBad=false,fdMsg="",fdLast="";
+function fdNorm(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," en ").replace(/[^a-z0-9]+/g," ").trim()}
+function fdLev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i];}for(j=1;j<=n;j++)d[0][j]=j;for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function fdFind(typed,ans){
+  var t=fdNorm(typed);if(t.length<2)return-1;
+  var na=ans.map(fdNorm),i,tw=t.split(" ");
+  for(i=0;i<na.length;i++)if(na[i]===t)return i;
+  var c=[];
+  na.forEach(function(a,i){var aw=a.split(" ");
+    if(t.length>=3&&tw.every(function(w){return aw.indexOf(w)>=0}))c.push(i);
+    else if(a.length>=3&&(" "+t+" ").indexOf(" "+a+" ")>=0)c.push(i)});
+  if(c.length===1)return c[0];
+  var best=-1,bd=9;
+  na.forEach(function(a,i){var tol=t.length>=9?2:(t.length>=5?1:0),dd=fdLev(t,a);if(dd<=tol&&dd<bd){bd=dd;best=i}});
+  return best;
+}
+function fdTry(){
+  var R=ROUNDS[S.r];if(S.screen!=="q"||R.kind!=="feud")return;
+  var el=document.getElementById("fdin"),typed=el?el.value:fdLast;if(!fdNorm(typed))return;
+  var k=key(S.r,S.q),it=IT(S.r,S.q),f=S.feud[k]=S.feud[k]||{open:{},claim:{},x:0},i=fdFind(typed,it.a);
+  fdShake=false;fdBad=false;fdPop=null;
+  if(i<0){fdBad=true;fdShake=true;fdMsg="Dat staat niet in de lijst. Probeer iets anders, of tik op Fout antwoord.";fdLast=typed}
+  else if(f.open[i]){fdBad=true;fdMsg="Dat antwoord staat er al: plek "+(i+1)+".";fdLast=""}
+  else{f.open[i]=true;fdPop=i;fdMsg="Goed! Plek "+(i+1)+": "+it.a[i]+" ("+fpts(i)+" pt). Kies hieronder wie het raadde.";fdLast=""}
+  render();
+  var inp=document.getElementById("fdin");if(inp){inp.focus();if(fdShake)inp.select()}
+  if(fdPop!==null&&!still){var ce=document.querySelector(".cell.pop");if(ce){var rc=ce.getBoundingClientRect();fire(rc.left+60,rc.top+rc.height/2,26,"#5cf2a6");fire(rc.right-70,rc.top+rc.height/2,26,"#ffc93c")}}
+  fdPop=null;fdShake=false;
 }
 function fpts(i){return Math.max(1,6-i)}
 function qPoints(r,q){
@@ -433,10 +472,11 @@ function vQuestion(){
     h+='<div class="q">'+esc(it.q)+'</div><div class="feud">';
     it.a.forEach(function(a,i){
       var open=!!f.open[i];
-      h+='<button class="cell '+(open?"open":"closed")+'" data-act="cell" data-i="'+i+'"><span class="n">'+(i+1)+'</span><span class="t">'+(open?esc(a):"· · · · · ·")+'</span><span class="p">'+(open?fpts(i)+" pt":"")+'</span></button>';
+      h+='<button class="cell '+(open?"open":"closed")+(fdPop===i?" pop":"")+'" data-act="cell" data-i="'+i+'"><span class="n">'+(i+1)+'</span><span class="t">'+(open?esc(a):"· · · · · ·")+'</span><span class="p">'+(open?fpts(i)+" pt":"")+'</span></button>';
       if(open){h+='<div class="claim">'+S.players.map(function(p){var on=f.claim[i]===p.id;return'<button class="pc'+(on?" on":"")+'" data-act="claim" data-i="'+i+'" data-p="'+p.id+'" aria-pressed="'+on+'">'+esc(p.name)+(on?" ✓":"")+'</button>'}).join("")+'</div>'}
     });
-    h+='</div><div class="row"><button class="btn ghost sm" data-act="spiek">Spiekbriefje</button></div><div class="row"><div class="xs" aria-label="Fouten">'+[0,1,2].map(function(i){return'<span class="x'+(f.x>i?"":" off")+'">X</span>'}).join("")+'</div><button class="btn cyan sm" data-act="strike">Fout antwoord</button><button class="btn ghost sm" data-act="openall">Toon alle antwoorden</button></div>';
+    h+='</div><div class="fdtype"><input type="text" id="fdin" class="'+(fdShake?"shake":"")+'" value="'+esc(fdLast)+'" placeholder="Typ een antwoord uit de lijst" aria-label="Typ een antwoord uit de lijst" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" data-act="fdtry">Controleer</button></div><div class="fdmsg'+(fdBad?" no":"")+'" id="fdmsg" role="status" aria-live="polite">'+esc(fdMsg)+'</div>';
+    h+='<div class="row"><button class="btn ghost sm" data-act="spiek">Spiekbriefje</button></div><div class="row"><div class="xs" aria-label="Fouten">'+[0,1,2].map(function(i){return'<span class="x'+(f.x>i?"":" off")+'">X</span>'}).join("")+'</div><button class="btn cyan sm" data-act="strike">Fout antwoord</button><button class="btn ghost sm" data-act="openall">Toon alle antwoorden</button></div>';
   }else if(R.kind==="est"){
     h+='<div class="q">'+esc(it.q)+'</div>';
     var g=(S.est[k]&&S.est[k].g)||{};
@@ -858,7 +898,7 @@ function addPlayer(){
   S.players.push({id:"p"+Date.now().toString(36)+Math.floor(Math.random()*999),name:n});
   render();var e2=document.getElementById("pn");if(e2)e2.focus();
 }
-function goQ(q){S.q=q;render();window.scrollTo(0,0)}
+function goQ(q){S.q=q;fdLast="";fdMsg="";fdBad=false;fdPop=null;fdShake=false;render();window.scrollTo(0,0)}
 function next(){
   var R=ROUNDS[S.r];
   if(S.q<R.items.length-1){goQ(S.q+1);if(R.kind==="music"&&SP.auto&&SP.started&&SP.ctl)spPlay(false)}
@@ -889,6 +929,7 @@ function act(e){
   else if(a==="cell"){var f=S.feud[k]=S.feud[k]||{open:{},claim:{},x:0},i=Number(t.getAttribute("data-i"));f.open[i]=!f.open[i];if(!f.open[i])delete f.claim[i];render()}
   else if(a==="claim"){var f2=S.feud[k],j=Number(t.getAttribute("data-i"));f2.claim[j]=f2.claim[j]===pid?null:pid;render()}
   else if(a==="strike"){var f3=S.feud[k]=S.feud[k]||{open:{},claim:{},x:0};f3.x=(f3.x+1)%4;render()}
+  else if(a==="fdtry")fdTry();
   else if(a==="openall"){var f4=S.feud[k]=S.feud[k]||{open:{},claim:{},x:0};IT(S.r,S.q).a.forEach(function(_,n){f4.open[n]=true});render()}
   else if(a==="qr"){modal="join";render()}
   else if(a==="spiek"){modal="spiek";render()}
@@ -901,12 +942,13 @@ function act(e){
 }
 if(MODE==="host")document.addEventListener("click",act);
 document.addEventListener("input",function(e){
+  if(e.target.id==="fdin"){fdLast=e.target.value;return}
   var g=e.target.getAttribute&&e.target.getAttribute("data-guess");
   if(g){var k=key(S.r,S.q);S.est[k]=S.est[k]||{g:{}};S.est[k].g[g]=e.target.value;save()}
 });
 document.addEventListener("keydown",function(e){
   if(MODE!=="host")return;
-  if(e.target.tagName==="INPUT"){if(e.key==="Enter"&&e.target.id==="pn"){e.preventDefault();addPlayer()}return}
+  if(e.target.tagName==="INPUT"){if(e.key==="Enter"&&e.target.id==="pn"){e.preventDefault();addPlayer()}else if(e.key==="Enter"&&e.target.id==="fdin"){e.preventDefault();fdTry()}return}
   if(S.screen!=="q"||board||modal)return;
   var R=ROUNDS[S.r],k=key(S.r,S.q);
   if(e.key==="ArrowRight"){e.preventDefault();next()}

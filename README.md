@@ -29,7 +29,7 @@ Zet eerst GitHub Pages aan: Settings → Pages → "Deploy from a branch", branc
 
 ## Spiekbriefje voor de quizmaster
 
-Bij de Family Feud zijn de antwoorden op de tv verborgen. Via "Spiekbriefje" (menu, intro van de Feud en bij elke Feud-vraag) verschijnt een QR-code. Scan die zelf: je telefoon toont alle antwoorden van alle rondes, in de volgorde van dit spel. Na "Nieuw spel" verandert de volgorde, scan dan opnieuw.
+Bij de Family Feud typ je een antwoord in de balk onder de lijst. Staat het erbij (kleine typefouten en een deel van het antwoord tellen ook), dan draait die rij om met een kleine animatie en kies je wie het raadde. Rijen met de hand openen kan nog steeds. Bij de Family Feud zijn de antwoorden op de tv verborgen. Via "Spiekbriefje" (menu, intro van de Feud en bij elke Feud-vraag) verschijnt een QR-code. Scan die zelf: je telefoon toont alle antwoorden van alle rondes, in de volgorde van dit spel. Na "Nieuw spel" verandert de volgorde, scan dan opnieuw.
 
 ## Husselen
 
