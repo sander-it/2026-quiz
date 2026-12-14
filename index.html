@@ -398,7 +398,7 @@ function vSetup(){
   h+='<div class="card"><div class="row"><input type="text" id="pn" class="grow" placeholder="Naam van een speler" maxlength="20" aria-label="Naam van een speler" autocomplete="off"><button class="btn" data-act="add">Toevoegen</button></div>';
   h+='<div class="names">'+S.players.map(function(p){return'<span class="name">'+(p.phone?'<span class="tel" title="Doet mee via telefoon">tel</span>':'')+esc(p.name)+'<button data-act="del" data-p="'+p.id+'" aria-label="Verwijder '+esc(p.name)+'">×</button></span>'}).join("")+'</div>';
   h+=joinCard();
-  h+='<div class="row"><button class="btn pink" data-act="start"'+(S.players.length<2?" disabled style='opacity:.45;cursor:not-allowed'":"")+'>Start de quiz</button><button class="btn ghost" data-act="demo">Vul voorbeeldnamen in</button><span class="muted">'+(S.players.length<2?"Voeg minstens 2 spelers toe.":S.players.length+" spelers")+'</span></div></div>';
+  h+='<div class="row"><button class="btn pink" data-act="start"'+(S.players.length<2?" disabled style='opacity:.45;cursor:not-allowed'":"")+'>Start de quiz</button><button class="btn ghost" data-act="demo">Vul voorbeeldnamen in</button>'+(S.back&&S.players.length>=2?'<button class="btn cyan" data-act="resume">Verder waar je was</button>':'')+'<span class="muted">'+(S.players.length<2?"Voeg minstens 2 spelers toe.":S.players.length+" spelers")+'</span></div></div>';
   return h;
 }
 function vMenu(){
@@ -914,7 +914,8 @@ function act(e){
   if(a==="add")addPlayer();
   else if(a==="del"){S.players=S.players.filter(function(p){if(p.id===pid&&p.phone)S.kicked[pid]=1;return p.id!==pid});render()}
   else if(a==="demo"){S.players=["Anna","Bram","Chris","Daan","Eva","Fleur"].map(function(n,i){return{id:"d"+i,name:n}});render()}
-  else if(a==="start"){if(S.players.length>=2){if(!S.seed)S.seed=newSeed();S.screen="menu";render()}}
+  else if(a==="start"){if(S.players.length>=2){if(!S.seed)S.seed=newSeed();delete S.back;S.screen="menu";render()}}
+  else if(a==="resume"){if(S.back){S.r=S.back.r;S.q=S.back.q;S.screen=S.back.screen;delete S.back;render();window.scrollTo(0,0)}}
   else if(a==="reset"){if(resetArm){resetArm=false;S={players:S.players,screen:"menu",r:0,q:0,awards:{},rev:{},feud:{},est:{},done:{},ans:{},kicked:S.kicked,room:S.room,seed:newSeed()};render()}else{resetArm=true;render();setTimeout(function(){resetArm=false;if(S.screen==="menu")render()},4000)}}
   else if(a==="menu"){S.screen="menu";board=false;render();window.scrollTo(0,0)}
   else if(a==="board"){board=true;render()}
@@ -979,7 +980,7 @@ if(!still){tick();setInterval(function(){if(P.length<200&&!document.hidden)fire(
 
 if(MODE==="phone")phoneMain();
 else if(MODE==="spiek")spiekMain();
-else{if(!S.room)S.room=mkCode();render();netStart()}
+else{if(!S.room)S.room=mkCode();if(S.screen!=="setup"){S.back={screen:S.screen,r:S.r,q:S.q};S.screen="setup"}render();netStart()}
 </script>
 </body>
 </html>

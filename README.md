@@ -6,6 +6,8 @@ Een vrolijke quiz-app voor de vriendengroep op oudejaarsavond. Eén HTML-bestand
 
 Open de quiz via GitHub Pages op de laptop die aan de tv hangt: https://sander-it.github.io/2026-quiz/. Spelers scannen de QR-code met hun telefoon en antwoorden daar, zoals bij Kahoot. Spelers zonder telefoon voeg je met de hand toe; zij schrijven hun antwoord op.
 
+Bij het openen van de site zie je altijd eerst de landingspagina. Stond er nog een spel open, dan staat daar een knop "Verder waar je was". "Start de quiz" gaat naar het menu met behoud van spelers en punten, en "Nieuw spel" in het menu begint helemaal opnieuw.
+
 Zet eerst GitHub Pages aan: Settings → Pages → "Deploy from a branch", branch `main`, map `/ (root)`. De telefoons en de muziek werken niet in de Claude-artifactweergave, omdat die sandbox externe verbindingen blokkeert.
 
 ## Rondes
