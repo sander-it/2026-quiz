@@ -317,18 +317,46 @@ function estResult(r,q){
 var fdPop=null,fdShake=false,fdBad=false,fdMsg="",fdLast="";
 function fdNorm(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," en ").replace(/[^a-z0-9]+/g," ").trim()}
 function fdLev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i];}for(j=1;j<=n;j++)d[0][j]=j;for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+var FDSTOP={de:1,het:1,een:1,the:1,a:1,van:1,der:1,den:1,op:1,at:1,and:1,en:1,in:1,of:1};
+var FDAL={
+ "WK voetbal":["wk 2026","wereldkampioenschap","wereldkampioenschap voetbal","world cup","fifa world cup","wk voetbal 2026"],
+ "Olympische Winterspelen":["olympische spelen","olympics","winter olympics","winterolympics","olympische spelen 2026","milaan cortina","winterspelen 2026"],
+ "Oplichting":["fraude","scam","scams","oplichters"],
+ "GTA 6":["gta","gta vi","grand theft auto","grand theft auto 6","grand theft auto vi"],
+ "AI":["kunstmatige intelligentie","artificial intelligence"],
+ "Het weer":["weerbericht","weersverwachting","weer vandaag","weer app"],
+ "Tankstation":["benzinestation","tankstations","tank station","tanken"],
+ "B&B Vol Liefde":["bb vol liefde","bnb vol liefde","bed and breakfast vol liefde","bed en breakfast vol liefde"],
+ "Married at First Sight":["mafs","getrouwd op het eerste gezicht"],
+ "De Hanslers":["familie hansler","familie hanslers","de hansler"],
+ "The Odyssey":["odyssee","odysee"],
+ "Donnie":["donny","donni"],
+ "Qlas":["klas","q las","qlass"],
+ "Memphis Depay":["memfis","memfis depay"]
+};
+function fdTol(n){return n<=4?0:(n<=7?1:2)}
+function fdScore(t,a){
+  if(t===a)return 100;
+  var tc=t.replace(/ /g,""),ac=a.replace(/ /g,"");
+  if(tc===ac)return 95;
+  var aw=a.split(" "),ts=t.split(" ").filter(function(w){return!FDSTOP[w]});
+  if(a.length>=3&&(" "+t+" ").indexOf(" "+a+" ")>=0)return 90;
+  if(ts.length&&ts.every(function(w){return aw.some(function(x){return x===w||(w.length===1&&x.charAt(0)===w)})}))return 85;
+  if(tc.length>=4&&ac.indexOf(tc)>=0)return 80;
+  if(ts.length&&ts.every(function(w){return aw.some(function(x){return x===w||(w.length===1&&x.charAt(0)===w)||(fdTol(w.length)&&fdLev(w,x)<=fdTol(w.length))})}))return 70;
+  if(tc.length>=5&&fdLev(tc,ac)<=fdTol(tc.length))return 60;
+  return 0;
+}
 function fdFind(typed,ans){
-  var t=fdNorm(typed);if(t.length<2)return-1;
-  var na=ans.map(fdNorm),i,tw=t.split(" ");
-  for(i=0;i<na.length;i++)if(na[i]===t)return i;
-  var c=[];
-  na.forEach(function(a,i){var aw=a.split(" ");
-    if(t.length>=3&&tw.every(function(w){return aw.indexOf(w)>=0}))c.push(i);
-    else if(a.length>=3&&(" "+t+" ").indexOf(" "+a+" ")>=0)c.push(i)});
-  if(c.length===1)return c[0];
-  var best=-1,bd=9;
-  na.forEach(function(a,i){var tol=t.length>=9?2:(t.length>=5?1:0),dd=fdLev(t,a);if(dd<=tol&&dd<bd){bd=dd;best=i}});
-  return best;
+  var t=fdNorm(typed);if(t.replace(/ /g,"").length<2)return-1;
+  var sc=ans.map(function(a){
+    var best=fdScore(t,fdNorm(a));
+    (FDAL[a]||[]).forEach(function(x){var v=fdScore(t,fdNorm(x));if(v>best)best=v});
+    return best;
+  });
+  var mx=Math.max.apply(null,sc);if(mx<=0)return-1;
+  var at=[];sc.forEach(function(v,i){if(v===mx)at.push(i)});
+  return at.length===1?at[0]:-1;
 }
 function fdTry(){
   var R=ROUNDS[S.r];if(S.screen!=="q"||R.kind!=="feud")return;
