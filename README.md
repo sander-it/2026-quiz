@@ -22,7 +22,7 @@ Zet eerst GitHub Pages aan: Settings → Pages → "Deploy from a branch", branc
 - Op het startscherm staan een QR-code en een spelcode van 5 tekens. Later binnenkomers? Menu → "Telefoons laten meedoen".
 - Meerkeuze, quotes en Echt of AI: grote knoppen op de telefoon. Bij "Toon antwoord" krijgt iedereen die via de telefoon antwoordde automatisch 1 punt of 0 punten. Je kunt daarna nog bijstellen met de plus- en minknoppen.
 - Inschattingsronde: het getal komt vanzelf in het invulveld op de tv.
-- Muziek: spelers typen artiest en titel. Na "Toon antwoord" zie je wat iedereen invulde en deel je zelf punten uit.
+- Muziek: spelers typen artiest en titel. Na elk nummer gaat het meteen door naar het volgende, zonder antwoord. Op de laatste vraag druk je op "Toon alle antwoorden": dan zie je alle 10 nummers met wat iedereen invulde en deel je per nummer zelf punten uit.
 - Family Feud speel je hardop; de telefoon zegt dat ook.
 - Op de tv zie je wie al geantwoord heeft, niet wát. Tot het onthullen kan iemand zijn antwoord nog wijzigen.
 - De berichten gaan via een gratis publieke MQTT-broker (EMQX, met HiveMQ als reserve). Er gaat geen vraagtekst of goed antwoord over de lijn, alleen namen, gekozen antwoorden en scores. Die broker is openbaar, dus zet er niets geheims in.
@@ -37,7 +37,7 @@ Elk nieuw spel krijgt een andere volgorde van de vragen en van de antwoordopties
 
 ## Muziekronde afspelen en testen
 
-De artiestenketting speelt de nummers zelf af via een onzichtbare Spotify-speler. Je hoort alleen de muziek: titel en artiest blijven verborgen tot je op "Toon antwoord" drukt.
+De artiestenketting speelt de nummers zelf af via een onzichtbare Spotify-speler. Je hoort alleen de muziek: titel en artiest blijven verborgen tot je na het laatste nummer op "Toon alle antwoorden" drukt.
 
 - Elk nummer begint op een willekeurig punt tussen 0:50 en 1:00. Met "Ander punt" kies je een nieuw startpunt.
 - Met "Volgende vraag" start het volgende nummer vanzelf (uit te zetten).

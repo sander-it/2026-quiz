@@ -73,6 +73,7 @@ input[type=text]{font-family:var(--body);font-size:20px;font-weight:500;color:va
 .opt.dim{opacity:.38}
 .reveal{border:2px dashed var(--mint);border-radius:20px;padding:16px 20px;background:#0e3a4a;font-size:20px}
 .reveal b{color:var(--mint)}
+.mrow{display:grid;gap:6px;padding:12px 0;border-top:1px dashed rgba(255,255,255,.2)}.mrow:first-of-type{border-top:0}
 .reveal.bad b{color:var(--coral)}
 .reveal.bad{border-color:var(--coral);background:#3c1d4a}
 .dock{position:sticky;bottom:0;margin:0 -20px;padding:12px 20px 16px;background:linear-gradient(180deg,transparent,var(--bg) 26%);display:flex;flex-direction:column;gap:10px;z-index:3}
@@ -214,7 +215,7 @@ var ROUNDS = [
   ]},
 { id:"muziek", title:"De artiestenketting", kind:"music", color:"#5cf2a6", max:2,
   blurb:"10 nummers uit 2026. De laatste letter van de ene artiest is de eerste letter van de volgende.",
-  rules:"Je hoort een stukje van een nummer, zonder titel en artiest, vanaf een willekeurig punt in het nummer. De letter op het scherm is de eerste letter van de artiest. Schrijf artiest en titel op: 1 punt voor de artiest en 1 punt voor de titel.",
+  rules:"Je hoort een stukje van een nummer, zonder titel en artiest, vanaf een willekeurig punt in het nummer. De letter op het scherm is de eerste letter van de artiest. Schrijf artiest en titel op: 1 punt voor de artiest en 1 punt voor de titel. De antwoorden komen pas na het laatste nummer in beeld.",
   items:[
   {artist:"Shakira",feat:"Burna Boy",title:"Dai Dai",sp:"0kosUz0jePvjiz4ctmR6wL",note:"Het officiële lied van het WK 2026."},
   {artist:"Alex Warren",title:"Fever Dream",sp:"7ogpGbKc4Io6NCU6ydxXwZ",note:"Zijn eerste single van 2026."},
@@ -384,10 +385,11 @@ function kick(R,total){
 }
 function chips(k,max){
   var m=S.awards[k]||{};
-  return '<div class="chips">'+S.players.map(function(p){var v=m[p.id]||0;return'<span class="pc'+(v?" on":"")+'"><button class="m" data-act="dec" data-p="'+p.id+'" aria-label="Min een punt voor '+esc(p.name)+'">−</button><span>'+esc(p.name)+'</span><span class="v">'+v+'</span><button data-act="inc" data-p="'+p.id+'" data-max="'+max+'" aria-label="Een punt erbij voor '+esc(p.name)+'">+</button></span>'}).join("")+'</div>';
+  return '<div class="chips">'+S.players.map(function(p){var v=m[p.id]||0;return'<span class="pc'+(v?" on":"")+'"><button class="m" data-act="dec" data-k="'+k+'" data-p="'+p.id+'" aria-label="Min een punt voor '+esc(p.name)+'">−</button><span>'+esc(p.name)+'</span><span class="v">'+v+'</span><button data-act="inc" data-k="'+k+'" data-p="'+p.id+'" data-max="'+max+'" aria-label="Een punt erbij voor '+esc(p.name)+'">+</button></span>'}).join("")+'</div>';
 }
 function dockNav(R,last){
-  return '<div class="nav"><button class="btn ghost sm" data-act="prev"'+(S.q===0?" disabled style='opacity:.4'":"")+'>Vorige</button><button class="btn sm" data-act="next">'+(last?"Einde ronde":"Volgende vraag")+'</button><span class="muted">Pijltjes en spatiebalk werken ook.</span></div>';
+  var wait=R.kind==="music"&&last&&!S.rev[key(S.r,S.q)];
+  return '<div class="nav"><button class="btn ghost sm" data-act="prev"'+(S.q===0?" disabled style='opacity:.4'":"")+'>Vorige</button><button class="btn sm" data-act="'+(wait?"revealall":"next")+'">'+(wait?"Toon alle antwoorden":(last?"Einde ronde":"Volgende vraag"))+'</button><span class="muted">Pijltjes en spatiebalk werken ook.</span></div>';
 }
 function vQuestion(){
   var R=ROUNDS[S.r],it=IT(S.r,S.q),k=key(S.r,S.q),rev=!!S.rev[k],total=R.items.length,last=S.q===total-1;
@@ -413,9 +415,18 @@ function vQuestion(){
     R.items.forEach(function(x,i){var on=i<S.q||(i===S.q&&rev);h+='<i class="'+(on?"on":(i===S.q?"cur":""))+'">'+(on?lastLetter(x.artist):(i===S.q?(prev||"?"):"·"))+'</i>'});
     h+='</div>';
     h+=playerCard();
-    if(rev)h+='<div class="reveal"><b>'+esc(it.artist)+(it.feat?' ft. '+esc(it.feat):'')+' – '+esc(it.title)+'</b>'+(it.note?' <span class="muted">'+esc(it.note)+'</span>':'')+'<br>Eindigt op <b>'+lastLetter(it.artist)+'</b>'+(S.q<total-1?', dus de volgende artiest begint met een '+lastLetter(it.artist)+'.':'.')+'</div>';
-    else h+='<div><button class="btn pink" data-act="reveal">Toon antwoord</button></div>';
-    dock=chips(k,R.max);
+    if(!rev){
+      if(last)h+='<div><button class="btn pink" data-act="revealall">Toon alle antwoorden</button></div>';
+      else h+='<p class="muted" style="text-align:center;margin:0">De antwoorden komen pas in beeld na de laatste vraag van deze ronde.</p>';
+    }else if(last){
+      h+='<div class="card"><h3 style="font-size:26px;margin-bottom:10px">Alle antwoorden</h3>'+R.items.map(function(x,i){
+        var k2=key(S.r,i),a2=S.ans[k2]||{},got=S.players.filter(function(p){return a2[p.id]!==undefined});
+        return'<div class="mrow"><div><b>'+(i+1)+'. '+esc(x.artist)+(x.feat?' ft. '+esc(x.feat):'')+' – '+esc(x.title)+'</b>'+(x.note?' <span class="muted">'+esc(x.note)+'</span>':'')+'</div>'+(got.length?'<div class="muted">'+got.map(function(p){return esc(p.name)+': '+esc(ansText(R,a2[p.id]))}).join(' · ')+'</div>':'')+chips(k2,R.max)+'</div>'}).join("")+'</div>';
+      dock="";
+    }else{
+      h+='<div class="reveal"><b>'+esc(it.artist)+(it.feat?' ft. '+esc(it.feat):'')+' – '+esc(it.title)+'</b>'+(it.note?' <span class="muted">'+esc(it.note)+'</span>':'')+'<br>Eindigt op <b>'+lastLetter(it.artist)+'</b>'+(S.q<total-1?', dus de volgende artiest begint met een '+lastLetter(it.artist)+'.':'.')+'</div>';
+      dock=chips(k,R.max);
+    }
   }else if(R.kind==="feud"){
     var f=S.feud[k]||{open:{},claim:{},x:0};
     h+='<div class="q">'+esc(it.q)+'</div><div class="feud">';
@@ -818,7 +829,7 @@ function phBody(){
     if(pts)h+='<div class="phres" style="color:var(--mint)">Goed! +'+pts+'</div>';
     else if(s.kind==="music")h+='<p class="phs">De quizmaster deelt de punten uit.</p>';
     else h+='<div class="phres" style="color:var(--coral)">'+(mineV===undefined?"Te laat…":"Helaas, geen punten")+'</div>';
-  }else h+='<p class="phs">Je kunt je antwoord wijzigen tot de quizmaster het antwoord toont.</p>';
+  }else h+='<p class="phs">'+(s.kind==="music"?"Je kunt je antwoord wijzigen tot de volgende vraag. De antwoorden komen na het laatste nummer.":"Je kunt je antwoord wijzigen tot de quizmaster het antwoord toont.")+'</p>';
   return h;
 }
 function phSave(){phLS("onq26mine-"+PH.code,JSON.stringify(PH.mine))}
@@ -853,6 +864,7 @@ function next(){
   else{S.done[S.r]=true;S.screen="rend";render();window.scrollTo(0,0);burst(3)}
 }
 function prev(){if(S.q>0)goQ(S.q-1)}
+function revealAll(){var R=ROUNDS[S.r];if(R.kind!=="music")return;R.items.forEach(function(_,i){S.rev[key(S.r,i)]=true});render();window.scrollTo(0,0);burst(1)}
 function reveal(){var k=key(S.r,S.q);autoAward();S.rev[k]=true;render();if(ROUNDS[S.r].kind==="est")burst(1)}
 function act(e){
   var t=e.target.closest("[data-act]");if(!t)return;
@@ -870,8 +882,9 @@ function act(e){
   else if(a==="next")next();
   else if(a==="prev")prev();
   else if(a==="reveal")reveal();
-  else if(a==="inc"){var mx=Number(t.getAttribute("data-max"))||1,m=S.awards[k]=S.awards[k]||{};m[pid]=Math.min(mx,(m[pid]||0)+1);render()}
-  else if(a==="dec"){var m2=S.awards[k]=S.awards[k]||{};m2[pid]=Math.max(0,(m2[pid]||0)-1);render()}
+  else if(a==="revealall")revealAll();
+  else if(a==="inc"){var mx=Number(t.getAttribute("data-max"))||1,ka=t.getAttribute("data-k")||k,m=S.awards[ka]=S.awards[ka]||{};m[pid]=Math.min(mx,(m[pid]||0)+1);render()}
+  else if(a==="dec"){var kb=t.getAttribute("data-k")||k,m2=S.awards[kb]=S.awards[kb]||{};m2[pid]=Math.max(0,(m2[pid]||0)-1);render()}
   else if(a==="cell"){var f=S.feud[k]=S.feud[k]||{open:{},claim:{},x:0},i=Number(t.getAttribute("data-i"));f.open[i]=!f.open[i];if(!f.open[i])delete f.claim[i];render()}
   else if(a==="claim"){var f2=S.feud[k],j=Number(t.getAttribute("data-i"));f2.claim[j]=f2.claim[j]===pid?null:pid;render()}
   else if(a==="strike"){var f3=S.feud[k]=S.feud[k]||{open:{},claim:{},x:0};f3.x=(f3.x+1)%4;render()}
@@ -897,7 +910,8 @@ document.addEventListener("keydown",function(e){
   var R=ROUNDS[S.r],k=key(S.r,S.q);
   if(e.key==="ArrowRight"){e.preventDefault();next()}
   else if(e.key==="ArrowLeft"){e.preventDefault();prev()}
-  else if(e.key===" "&&R.kind!=="feud"&&!S.rev[k]&&e.target.tagName!=="BUTTON"){e.preventDefault();reveal()}
+  else if(e.key===" "&&R.kind==="music"&&S.q===R.items.length-1&&!S.rev[k]&&e.target.tagName!=="BUTTON"){e.preventDefault();revealAll()}
+  else if(e.key===" "&&R.kind!=="feud"&&R.kind!=="music"&&!S.rev[k]&&e.target.tagName!=="BUTTON"){e.preventDefault();reveal()}
 });
 
 /* ===================== VUURWERK ===================== */
