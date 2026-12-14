@@ -422,7 +422,7 @@ function render(){
   save();
 }
 function vSetup(){
-  var h='<div class="hero"><h1>Het jaar<br>in quiz</h1><p>Zes rondes over 2026. Een quizmaster bedient dit scherm, de rest antwoordt op de telefoon (of op papier). Wie zitten er aan tafel?</p></div>';
+  var h='<div class="hero"><h1>Eindejaarsquiz<br>Meubilair 2026</h1></div>';
   h+='<div class="card"><div class="row"><input type="text" id="pn" class="grow" placeholder="Naam van een speler" maxlength="20" aria-label="Naam van een speler" autocomplete="off"><button class="btn" data-act="add">Toevoegen</button></div>';
   h+='<div class="names">'+S.players.map(function(p){return'<span class="name">'+(p.phone?'<span class="tel" title="Doet mee via telefoon">tel</span>':'')+esc(p.name)+'<button data-act="del" data-p="'+p.id+'" aria-label="Verwijder '+esc(p.name)+'">×</button></span>'}).join("")+'</div>';
   h+=joinCard();
