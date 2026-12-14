@@ -183,7 +183,7 @@ var ROUNDS = [
   ]},
 { id:"feud", title:"Google Family Feud", kind:"feud", color:"#ff4d9d", max:2,
   blurb:"6 vragen waar de top-antwoorden uit Google Year in Search 2026 komen.",
-  rules:"Lees de vraag voor. Spelers roepen om de beurt een antwoord. Tik op een rij om hem te onthullen en kies wie het raadde. Het nummer-1 antwoord levert 2 punten op, de rest 1 punt. Drie fouten: de beurt gaat over.",
+  rules:"Lees de vraag voor. Spelers roepen om de beurt een antwoord. Tik op een rij om hem te onthullen en kies wie het raadde. Plek 1 levert 6 punten op, plek 2 levert 5 punten op, en zo door tot plek 6 met 1 punt. Drie fouten: de beurt gaat over.",
   note:"Quizmaster: open het spiekbriefje op je eigen telefoon (knop hieronder), daar staan alle antwoorden. De volgorde is gebaseerd op de Google Year in Search 2026 voor Nederland (trending, niet per se het meest gezocht).",
   items:[
   {q:"Noem een Nederlandse sporter waar Nederland dit jaar veel naar googelde.",a:["Virgil van Dijk","Jutta Leerdam","Memphis Depay","Femke Kok","Kjeld Nuis","Rico Verhoeven"]},
@@ -304,9 +304,10 @@ function estResult(r,q){
   rows.forEach(function(x){var i=ds.indexOf(x.d);x.pts=i===0?2:(i===1?1:0)});
   return rows;
 }
+function fpts(i){return Math.max(1,6-i)}
 function qPoints(r,q){
   var R=ROUNDS[r],k=key(r,q),m={};
-  if(R.kind==="feud"){var f=S.feud[k];if(f&&f.claim)Object.keys(f.claim).forEach(function(i){var pid=f.claim[i];if(pid){m[pid]=(m[pid]||0)+(Number(i)===0?2:1)}})}
+  if(R.kind==="feud"){var f=S.feud[k];if(f&&f.claim)Object.keys(f.claim).forEach(function(i){var pid=f.claim[i];if(pid){m[pid]=(m[pid]||0)+fpts(Number(i))}})}
   else if(R.kind==="est"){if(S.rev[k])estResult(r,q).forEach(function(x){if(x.pts)m[x.p.id]=x.pts})}
   else m=S.awards[k]||{};
   return m;
@@ -432,7 +433,7 @@ function vQuestion(){
     h+='<div class="q">'+esc(it.q)+'</div><div class="feud">';
     it.a.forEach(function(a,i){
       var open=!!f.open[i];
-      h+='<button class="cell '+(open?"open":"closed")+'" data-act="cell" data-i="'+i+'"><span class="n">'+(i+1)+'</span><span class="t">'+(open?esc(a):"· · · · · ·")+'</span><span class="p">'+(open?(i===0?2:1)+" pt":"")+'</span></button>';
+      h+='<button class="cell '+(open?"open":"closed")+'" data-act="cell" data-i="'+i+'"><span class="n">'+(i+1)+'</span><span class="t">'+(open?esc(a):"· · · · · ·")+'</span><span class="p">'+(open?fpts(i)+" pt":"")+'</span></button>';
       if(open){h+='<div class="claim">'+S.players.map(function(p){var on=f.claim[i]===p.id;return'<button class="pc'+(on?" on":"")+'" data-act="claim" data-i="'+i+'" data-p="'+p.id+'" aria-pressed="'+on+'">'+esc(p.name)+(on?" ✓":"")+'</button>'}).join("")+'</div>'}
     });
     h+='</div><div class="row"><button class="btn ghost sm" data-act="spiek">Spiekbriefje</button></div><div class="row"><div class="xs" aria-label="Fouten">'+[0,1,2].map(function(i){return'<span class="x'+(f.x>i?"":" off")+'">X</span>'}).join("")+'</div><button class="btn cyan sm" data-act="strike">Fout antwoord</button><button class="btn ghost sm" data-act="openall">Toon alle antwoorden</button></div>';
@@ -727,7 +728,7 @@ function vModal(){
 
 /* ---------- spiekbriefje (?spiek) ---------- */
 function spiekItem(R,r,q,it){
-  if(R.kind==="feud")return'<b>'+esc(it.q)+'</b><ol class="fa">'+it.a.map(function(a,i){return'<li>'+esc(a)+' <span class="muted">('+(i?1:2)+' pt)</span></li>'}).join("")+'</ol>';
+  if(R.kind==="feud")return'<b>'+esc(it.q)+'</b><ol class="fa">'+it.a.map(function(a,i){return'<li>'+esc(a)+' <span class="muted">('+fpts(i)+' pt)</span></li>'}).join("")+'</ol>';
   if(R.kind==="mc"||R.kind==="quote"){var ca=perm(r,q,it.o.length).indexOf(it.a);return esc(it.q)+'<br><b>'+LET[ca]+': '+esc(it.o[it.a])+'</b>'}
   if(R.kind==="music")return'<b>'+esc(it.artist)+(it.feat?' ft. '+esc(it.feat):'')+' – '+esc(it.title)+'</b>';
   if(R.kind==="est")return esc(it.q)+'<br><b>'+nl(it.a)+' '+esc(it.u)+'</b>';
