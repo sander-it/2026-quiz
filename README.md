@@ -1,38 +1,59 @@
 # Oud & Nieuw Quiz 2026
 
-Een vrolijke quiz-app voor de vriendengroep op oudejaarsavond. Eén HTML-bestand, geen build en geen dependencies (alleen Google Fonts via CDN).
+Een vrolijke quiz-app voor de vriendengroep op oudejaarsavond. Eén HTML-bestand, geen build. Externe onderdelen: Google Fonts, de Spotify-speler, MQTT.js en een QR-codegenerator (beide via cdn.jsdelivr.net).
 
 ## Gebruiken
 
-Open `index.html` in een browser, voeg de spelers toe en laat de quizmaster het scherm bedienen. Iedereen anders schrijft de antwoorden op papier of roept ze.
+Open de quiz via GitHub Pages op de laptop die aan de tv hangt: https://sander-it.github.io/2026-quiz/. Spelers scannen de QR-code met hun telefoon en antwoorden daar, zoals bij Kahoot. Spelers zonder telefoon voeg je met de hand toe; zij schrijven hun antwoord op.
+
+Zet eerst GitHub Pages aan: Settings → Pages → "Deploy from a branch", branch `main`, map `/ (root)`. De telefoons en de muziek werken niet in de Claude-artifactweergave, omdat die sandbox externe verbindingen blokkeert.
 
 ## Rondes
 
 1. Algemene kennis 2026 (15 meerkeuzevragen)
-2. Google Family Feud (6 vragen)
-3. Wie heeft dit gezegd? (15 uitspraken)
+2. Google Family Feud (6 vragen, hardop)
+3. Wie heeft dit gezegd? (15 uitspraken, waaronder 3 twijfelachtige)
 4. De artiestenketting (10 nummers, laatste letter van de ene artiest = eerste letter van de volgende)
 5. Inschattingsronde (15 getallen, 2 punten voor de dichtstbijzijnde, 1 voor de tweede)
 6. Echt of AI? (15 koppen, 8 echt en 7 verzonnen)
 
-## Muziekronde afspelen
+## Antwoorden via de telefoon
+
+- Op het startscherm staan een QR-code en een spelcode van 5 tekens. Later binnenkomers? Menu → "Telefoons laten meedoen".
+- Meerkeuze, quotes en Echt of AI: grote knoppen op de telefoon. Bij "Toon antwoord" krijgt iedereen die via de telefoon antwoordde automatisch 1 punt of 0 punten. Je kunt daarna nog bijstellen met de plus- en minknoppen.
+- Inschattingsronde: het getal komt vanzelf in het invulveld op de tv.
+- Muziek: spelers typen artiest en titel. Na "Toon antwoord" zie je wat iedereen invulde en deel je zelf punten uit.
+- Family Feud speel je hardop; de telefoon zegt dat ook.
+- Op de tv zie je wie al geantwoord heeft, niet wát. Tot het onthullen kan iemand zijn antwoord nog wijzigen.
+- De berichten gaan via een gratis publieke MQTT-broker (EMQX, met HiveMQ als reserve). Er gaat geen vraagtekst of goed antwoord over de lijn, alleen namen, gekozen antwoorden en scores. Die broker is openbaar, dus zet er niets geheims in.
+
+## Spiekbriefje voor de quizmaster
+
+Bij de Family Feud zijn de antwoorden op de tv verborgen. Via "Spiekbriefje" (menu, intro van de Feud en bij elke Feud-vraag) verschijnt een QR-code. Scan die zelf: je telefoon toont alle antwoorden van alle rondes, in de volgorde van dit spel. Na "Nieuw spel" verandert de volgorde, scan dan opnieuw.
+
+## Husselen
+
+Elk nieuw spel krijgt een andere volgorde van de vragen en van de antwoordopties A tot en met D. De muziekketting blijft altijd op volgorde, anders klopt de letterketting niet.
+
+## Muziekronde afspelen en testen
 
 De artiestenketting speelt de nummers zelf af via een onzichtbare Spotify-speler. Je hoort alleen de muziek: titel en artiest blijven verborgen tot je op "Toon antwoord" drukt.
 
-- Elk nummer begint op een willekeurig punt tussen 0:50 en 1:00 (ongeveer het refrein). Met "Ander punt" kies je een nieuw startpunt.
-- De nummers komen in kettingvolgorde. Met "Volgende vraag" start het volgende nummer vanzelf (uit te zetten met de knop "Volgend nummer automatisch").
-- Dit werkt alleen als de quiz als gewone website draait, bijvoorbeeld via GitHub Pages: https://sander-it.github.io/2026-quiz/. In een sandbox zoals een Claude-artifact blokkeert de browser de Spotify-speler. Dan toont de app een melding met een noodoptie.
-- De quizmaster moet in die browser bij Spotify zijn ingelogd (Premium). Anders speelt Spotify maar 30 seconden vanaf het begin af en kan het startpunt niet kloppen. De app waarschuwt daarvoor.
-- Zet het geluid van het tabblad aan en let op de mediabediening van de browser: sommige browsers tonen daar de titel van het nummer. Open die niet op een gedeeld scherm.
+- Elk nummer begint op een willekeurig punt tussen 0:50 en 1:00. Met "Ander punt" kies je een nieuw startpunt.
+- Met "Volgende vraag" start het volgende nummer vanzelf (uit te zetten).
+- De quizmaster moet in die browser bij Spotify zijn ingelogd met Premium. Anders speelt Spotify maar 30 seconden vanaf het begin. De app waarschuwt daarvoor.
+- Let op de mediabediening van de browser: sommige browsers tonen daar de titel. Open die niet op een gedeeld scherm.
+
+Testen: zet Pages aan, log in op open.spotify.com in dezelfde browser, open de quiz, voeg twee testnamen toe, kies ronde 4 → Start ronde → "Speel fragment". Je moet muziek horen vanaf ongeveer 0:50 tot 1:00, zonder titel in beeld.
 
 Een nummer wijzigen: pas in het `ROUNDS`-blok bij de ronde "muziek" het item aan. `sp` is het Spotify-track-ID (het stuk achter `/track/` in de Spotify-link). `artist` bepaalt de ketting-letter, `feat` is een optionele gastartiest.
 
 ## Vragen aanpassen
 
-Alle inhoud staat bovenin `index.html` in het `ROUNDS`-blok. Pas daar de vragen, antwoorden en feitjes aan.
+Alle inhoud staat bovenin `index.html` in het `ROUNDS`-blok. Pas daar de vragen, antwoorden en feitjes aan. Het goede antwoord staat altijd op plek `a` (meestal 0); de app husselt de opties zelf.
 
 ## Bediening
 
 - Pijltje rechts en links: volgende en vorige vraag
 - Spatiebalk: toon antwoord
-- De tussenstand en de voortgang worden bewaard in de browser (localStorage)
+- De tussenstand, de voortgang en de spelcode worden bewaard in de browser (localStorage)

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oud & Nieuw Quiz 2026</title>
-<meta name="claude:search" content="Een vrolijke quiz-app voor een vriendengroep op oudejaarsavond, met zes rondes over 2026: algemene kennis, Family Feud, wie zei dit, een artiestenketting, schatten en echt of AI. Een quizmaster bedient het scherm, geeft punten en ziet een live tussenstand. Donkerblauw met goud, roze en cyaan, met vuurwerk en confetti. Ook te vinden als pubquiz, nieuwjaarsquiz of jaarquiz.">
+<meta name="claude:search" content="Een vrolijke quiz-app voor een vriendengroep op oudejaarsavond, met zes rondes over 2026: algemene kennis, Family Feud, wie zei dit, een artiestenketting, schatten en echt of AI. Een quizmaster bedient het scherm, spelers antwoorden op hun telefoon zoals bij Kahoot, en er is een live tussenstand. Donkerblauw met goud, roze en cyaan, met vuurwerk en confetti. Ook te vinden als pubquiz, nieuwjaarsquiz of jaarquiz.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -129,6 +129,30 @@ input[type=text]{font-family:var(--body);font-size:20px;font-weight:500;color:va
 .player .st{font-weight:600;color:var(--cyan)}
 .player .warn{color:var(--coral);font-weight:600;line-height:1.45}
 .player .tiny{font-size:15px;line-height:1.45}
+.tel{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:var(--cyan);color:#1a1340;border-radius:999px;padding:1px 7px;margin-right:2px}
+.join{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.qr{width:210px;height:210px;flex:none;background:#fff;border-radius:18px;padding:8px;box-sizing:border-box;display:grid;place-items:center;color:#1a1340;font-weight:700;text-align:center}
+.qr svg{width:100%;height:100%;display:block}
+.code{font-family:var(--display);font-size:clamp(40px,6vw,64px);color:var(--gold);letter-spacing:6px;line-height:1}
+.netst.on{color:var(--mint)}.netst.bad{color:var(--coral)}
+.ansbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:600}
+.ansbox .a{border:2px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--mute)}
+.ansbox .a.in{border-color:var(--mint);color:var(--ink);background:#0e3d4b}
+.ansbox .lst{flex-basis:100%;display:grid;gap:6px;margin-top:6px}
+.ansbox .lst div{background:#10165a;border:2px solid var(--line);border-radius:12px;padding:6px 12px}
+.spk summary{cursor:pointer;font-size:20px}.spk ol{margin:12px 0 0;padding-left:26px;display:grid;gap:12px;line-height:1.35}
+.spk .fa{gap:2px;margin-top:6px}
+.ph{width:100%;max-width:540px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.ph h2{font-family:var(--display);font-weight:400;font-size:32px;line-height:1.05;margin:0}
+.phb{display:flex;align-items:center;gap:14px;width:100%;font-family:var(--body);font-weight:700;font-size:21px;color:#1a1340;background:var(--c);border:0;border-radius:18px;padding:16px;min-height:76px;text-align:left;cursor:pointer;box-shadow:0 5px 0 #0007}
+.phb .l{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#1a134022;font-family:var(--display);font-size:24px}
+.phb.sel{outline:5px solid var(--ink);outline-offset:3px}
+.phb.dim{opacity:.35}
+.phb[disabled]{cursor:default}
+.phs{font-weight:600;color:var(--mute)}
+.phs.ok{color:var(--mint)}.phs.bad{color:var(--coral)}
+.ph input{width:100%;box-sizing:border-box}
+.phres{font-family:var(--display);font-size:40px;line-height:1.05;text-align:center}
 .spot{color:var(--cyan);font-weight:700}
 @media (max-width:640px){.claim{margin-left:0}.dock{margin:0 -20px}}
 </style>
@@ -138,28 +162,28 @@ input[type=text]{font-family:var(--body);font-size:20px;font-weight:500;color:va
 var ROUNDS = [
 { id:"kennis", title:"Algemene kennis 2026", kind:"mc", color:"#ffc93c", max:1,
   blurb:"15 meerkeuzevragen over wat er dit jaar echt gebeurde.",
-  rules:"Lees de vraag voor. Iedereen schrijft A, B, C of D op. Daarna onthul je het antwoord en geef je 1 punt per goed antwoord.",
+  rules:"Lees de vraag voor. Iedereen kiest A, B, C of D op zijn telefoon (of schrijft het op). Daarna onthul je het antwoord: 1 punt per goed antwoord.",
   items:[
-  {q:"Wie werd wereldkampioen voetbal op het WK 2026?",o:["Spanje","Argentinië","Engeland","Frankrijk"],a:0,f:"Spanje won de finale met 1-0 tegen Argentinië. Ferran Torres maakte het winnende doelpunt."},
+  {q:"In welk stadion werd de WK-finale tussen Spanje en Argentinië gespeeld?",o:["MetLife Stadium","SoFi Stadium","Estadio Azteca","AT&T Stadium"],a:0,f:"In East Rutherford, vlak bij New York. Spanje won met 1-0 na verlenging, Ferran Torres scoorde in de 106e minuut."},
+  {q:"Welk land versloeg Spanje in de halve finale van het WK?",o:["Frankrijk","Engeland","Portugal","Brazilië"],a:0,f:"Spanje won met 2-0 in Dallas. Argentinië versloeg in de andere halve finale Engeland."},
+  {q:"Kimi Antonelli werd de jongste F1-wereldkampioen ooit. In welke Grand Prix stelde hij de titel veilig?",o:["Mexico-Stad","Abu Dhabi","Las Vegas","São Paulo"],a:0,f:"Een derde plek was genoeg. Hij was 20 jaar en 68 dagen en pakte het record af van Sebastian Vettel."},
   {q:"Welk land won het Eurovisie Songfestival in Wenen?",o:["Bulgarije","Israël","Australië","Oostenrijk"],a:0,f:"Dara won met Bangaranga, Bulgarije's eerste Songfestival-zege ooit. Nederland deed dit jaar niet mee."},
-  {q:"Op welke plek eindigde Nederland op de medaillespiegel van de Winterspelen in Milaan en Cortina?",o:["Derde","Eerste","Vijfde","Zevende"],a:0,f:"Nooit eerder eindigde Nederland zo hoog op een Winterspelen."},
+  {q:"Welk land voerde op 1 januari de euro in?",o:["Bulgarije","Roemenië","Tsjechië","Polen"],a:0,f:"Bulgarije werd het 21e land van de eurozone. Een goed jaar voor Bulgarije dus, met ook nog de Songfestival-winst."},
   {q:"Wie werd op 23 februari beëdigd als minister-president?",o:["Rob Jetten","Dilan Yeşilgöz","Henri Bontenbal","Dick Schoof"],a:0,f:"Het kabinet-Jetten van D66, VVD en CDA werd beëdigd na een formatie van 117 dagen. Het is een minderheidskabinet."},
-  {q:"Welke film won de Oscar voor Beste Film?",o:["One Battle After Another","Sinners","Hamnet","Marty Supreme"],a:0,f:"Paul Thomas Anderson won ook zijn eerste Oscar voor Beste Regie. Michael B. Jordan won Beste Acteur voor Sinners."},
-  {q:"Wie won de Tour de France 2026?",o:["Tadej Pogačar","Remco Evenepoel","Jonas Vingegaard","Mathieu van der Poel"],a:0,f:"Pogačar won zijn vijfde Tour. Evenepoel werd tweede en Van der Poel won de slotrit in Parijs."},
-  {q:"Welke club won de Champions League-finale in Boedapest?",o:["Paris Saint-Germain","Arsenal","Bayern München","Real Madrid"],a:0,f:"Het werd 1-1 tegen Arsenal en PSG won na strafschoppen. Zo prolongeerde PSG de titel."},
-  {q:"Welke missie vloog in april rond de maan en weer terug naar de aarde?",o:["Artemis II","Artemis III","Apollo 18","Luna-26"],a:0,f:"Vier astronauten, tien dagen, en de eerste mensen bij de maan sinds 1972."},
-  {q:"Welke Nederlandse schaatsster won goud op de 1000 meter op de Winterspelen?",o:["Jutta Leerdam","Femke Kok","Joy Beune","Antoinette Rijpma-de Jong"],a:0,f:"Leerdam reed een olympisch record. Femke Kok won zilver op de 1000 meter en goud op de 500 meter."},
+  {q:"Welke landelijke partij leverde na de gemeenteraadsverkiezingen in maart de meeste raadsleden?",o:["CDA","GroenLinks-PvdA","VVD","D66"],a:0,f:"GroenLinks-PvdA haalde de meeste stemmen, maar het CDA kreeg de meeste raadsleden. Lokale partijen waren samen het grootst."},
+  {q:"Na de midterms hebben de Democraten hun grootste meerderheid in het Huis van Afgevaardigden sinds…",o:["1992","2008","1976","1964"],a:0,f:"Ze haalden minstens 258 van de 435 zetels. Ook de Senaat ging naar de Democraten."},
+  {q:"Wie won de Nobelprijs voor de Vrede 2026?",o:["Navi Pillay","Francesca Albanese","Maia Sandu","Mykola Kuleba"],a:0,f:"De Zuid-Afrikaanse juriste kreeg de prijs voor haar inzet voor vrede en internationaal recht. Ze was onder meer VN-mensenrechtencommissaris."},
   {q:"Wie won de Nobelprijs voor de Literatuur 2026?",o:["Anne Carson","Haruki Murakami","Margaret Atwood","Karl Ove Knausgård"],a:0,f:"De Canadese dichter en classica kreeg de prijs voor haar speelse dialoog met de klassieke traditie."},
-  {q:"Welke spelreus verscheen op 19 november na jaren wachten?",o:["GTA VI","Half-Life 3","The Elder Scrolls VI","Red Dead Redemption 3"],a:0,f:"Rockstar meldde de beste lancering ooit in de entertainmentwereld."},
-  {q:"Welke club werd dit jaar de vroegste landskampioen ooit in de Eredivisie?",o:["PSV","Feyenoord","Ajax","NEC"],a:0,f:"PSV was al op 5 april kampioen, voor de derde keer op rij onder Peter Bosz."},
-  {q:"Wie werd wereldkampioen Formule 1 in 2026?",o:["Kimi Antonelli","Max Verstappen","George Russell","Lando Norris"],a:0,f:"Antonelli won de titel met Mercedes. Verstappen werd tweede en won nog wel de slotrace in Abu Dhabi."},
+  {q:"Wie is volgens Time Magazine de Person of the Year 2026?",o:["Dario Amodei","Sam Altman","Jensen Huang","Elon Musk"],a:0,f:"De topman van AI-bedrijf Anthropic. In 2025 waren het nog de 'Architects of AI' als groep."},
+  {q:"Welke film won de Oscar voor Beste Film?",o:["One Battle After Another","Sinners","Hamnet","Marty Supreme"],a:0,f:"Paul Thomas Anderson won ook zijn eerste Oscar voor Beste Regie. Michael B. Jordan won Beste Acteur voor Sinners."},
+  {q:"Welke missie vloog in april rond de maan en weer terug naar de aarde?",o:["Artemis II","Artemis III","Apollo 18","Luna-26"],a:0,f:"Vier astronauten, tien dagen, en de eerste mensen bij de maan sinds 1972."},
   {q:"Waar googelde Nederland dit jaar het meest naar volgens Google Year in Search (nummer 1 trending)?",o:["WK voetbal 2026","Olympische Winterspelen","GTA 6","B&B Vol Liefde"],a:0,f:"De Winterspelen stonden op twee, B&B Vol Liefde op drie."},
   {q:"Wat was er op 12 augustus bijna 90 procent te zien boven Nederland?",o:["Een gedeeltelijke zonsverduistering","Een totale maansverduistering","Noorderlicht","Een supermaan"],a:0,f:"Het hoogtepunt was rond 20.11 uur, de grootste eclips boven Nederland sinds 1999."}
   ]},
 { id:"feud", title:"Google Family Feud", kind:"feud", color:"#ff4d9d", max:2,
   blurb:"6 vragen waar de top-antwoorden uit Google Year in Search 2026 komen.",
   rules:"Lees de vraag voor. Spelers roepen om de beurt een antwoord. Tik op een rij om hem te onthullen en kies wie het raadde. Het nummer-1 antwoord levert 2 punten op, de rest 1 punt. Drie fouten: de beurt gaat over.",
-  note:"De volgorde is gebaseerd op de Google Year in Search 2026 voor Nederland (trending, niet per se het meest gezocht).",
+  note:"Quizmaster: open het spiekbriefje op je eigen telefoon (knop hieronder), daar staan alle antwoorden. De volgorde is gebaseerd op de Google Year in Search 2026 voor Nederland (trending, niet per se het meest gezocht).",
   items:[
   {q:"Noem een Nederlandse sporter waar Nederland dit jaar veel naar googelde.",a:["Virgil van Dijk","Jutta Leerdam","Memphis Depay","Femke Kok","Kjeld Nuis","Rico Verhoeven"]},
   {q:"Noem een tv-programma, serie of film waar Nederland dit jaar veel naar zocht.",a:["B&B Vol Liefde","Married at First Sight","The Odyssey","The Housemaid","Off Campus","De Hanslers"]},
@@ -169,8 +193,8 @@ var ROUNDS = [
   {q:"Noem een Nederlandse artiest of act die dit jaar veel gestreamd werd.",a:["Lil Kleine","Robert van Hemert","Donnie","Qlas","Rutger van Barneveld","Roxy Dekker"]}
   ]},
 { id:"quote", title:"Wie heeft dit gezegd?", kind:"quote", color:"#38d9ff", max:1,
-  blurb:"15 uitspraken uit 2026. Raad de spreker.",
-  rules:"Lees de uitspraak voor. Iedereen noteert A, B, C of D. Onthul de spreker en geef 1 punt per goed antwoord.",
+  blurb:"15 uitspraken uit 2026, waaronder een paar twijfelachtige. Raad de spreker.",
+  rules:"Lees de uitspraak voor. Iedereen kiest A, B, C of D op zijn telefoon (of schrijft het op). Onthul de spreker en geef 1 punt per goed antwoord.",
   items:[
   {q:"We gaan ze vol op hun bek slaan.",o:["Rob Jetten","Geert Wilders","Dilan Yeşilgöz","Henri Bontenbal"],a:0,f:"Op het D66-jubileumcongres, over mensen die lhbti'ers, vrouwen en minderheden aanvallen. Later noemde hij het een verspreking."},
   {q:"Ik heb nog tachtig jaar om hiervan te herstellen.",o:["Jutta Leerdam","Femke Kok","Joy Beune","Xandra Velzeboer"],a:0,f:"Na haar gouden race op de 1000 meter in Milaan, over hoe diep ze was gegaan."},
@@ -180,12 +204,12 @@ var ROUNDS = [
   {q:"Hoe harder de tegenwind, hoe harder jij blijft doortrappen.",o:["Rob Jetten","Dick Schoof","Dilan Yeşilgöz","Eddy van Hijum"],a:0,f:"Over zijn voorganger, tijdens de eerste ministerraad van het nieuwe kabinet."},
   {q:"Tijd voor mama.",o:["Ronald Koeman","Arne Slot","Peter Bosz","Louis van Gaal"],a:0,f:"Zijn bericht in de familie-app na de WK-uitschakeling, volgens zijn zoon."},
   {q:"Het podium delen met mijn broer is duizend keer mooier dan zelf goud halen.",o:["Jens van 't Wout","Melle van 't Wout","Kjeld Nuis","Jordy van Workum"],a:0,f:"Shorttracker Jens won brons op de 500 meter, zijn broer Melle werd tweede."},
-  {q:"Ja, ook door jullie.",o:["Jutta Leerdam","Femke Kok","Jake Paul","Joy Beune"],a:0,f:"Na haar goud, gericht aan de Nederlandse pers, over de druk die ze had gevoeld."},
-  {q:"Ik dacht wel: zou het mogelijk zijn?",o:["Femke Kok","Jutta Leerdam","Marijke Groenewoud","Antoinette Rijpma-de Jong"],a:0,f:"Over de hoop dat ze net voor de olympische titel op de 1000 meter kon pakken. Het werd zilver."},
+  {q:"Het kan me geen moer schelen, ik zeg het gewoon: we verdienen een gigantisch fortuin.",o:["Donald Trump","Viktor Orbán","Javier Milei","Elon Musk"],a:0,f:"Twijfelachtige uitspraak. Op een verkiezingsbijeenkomst in Georgia in oktober, over de hoge olieprijzen door de oorlog met Iran. Vrij vertaald."},
+  {q:"Ik vind zijn broer Louis veel leuker, want Louis is helemaal MAGA.",o:["Donald Trump","JD Vance","Elon Musk","Pete Hegseth"],a:0,f:"Twijfelachtige uitspraak. Over paus Leo XIV, in een tirade op Truth Social in april. Hij noemde de paus ook zwak op criminaliteit."},
   {q:"Geopolitiek is in korte tijd machtspolitiek geworden.",o:["Rob Jetten","Tom Berendsen","Dilan Yeşilgöz","Wopke Hoekstra"],a:0,f:"Uit de regeringsverklaring in de Tweede Kamer op 25 februari."},
   {q:"This planet is impossibly beautiful from every altitude I've seen it.",o:["Reid Wiseman","Victor Glover","Jeremy Hansen","Christina Koch"],a:0,f:"De commandant van Artemis II, na terugkeer van de maanreis. In het Nederlands: deze planeet is onmogelijk mooi, vanaf elke hoogte."},
   {q:"Een doelpunt gemaakt door 47 miljoen mensen.",o:["Ferran Torres","Lamine Yamal","Rodri","Pedri"],a:0,f:"De matchwinner van de WK-finale, verwijzend naar de bevolking van Spanje."},
-  {q:"Achteraf heeft iedereen de waarheid.",o:["Ronald Koeman","Louis van Gaal","Arne Slot","Frank de Boer"],a:0,f:"De bondscoach verdedigde zijn defensieve plan tegen Marokko, kort voor zijn vertrek."},
+  {q:"Over drie jaar zijn er meer robots die geweldige chirurgen zijn dan er chirurgen op aarde zijn.",o:["Elon Musk","Sam Altman","Jensen Huang","Mark Zuckerberg"],a:0,f:"Twijfelachtige uitspraak. Over Teslas robot Optimus, in een podcast in januari. Vrij vertaald."},
   {q:"Wij bereiken meer dan schreeuwers.",o:["Rob Jetten","Geert Wilders","Frans Timmermans","Mark Rutte"],a:0,f:"Uit zijn optimistische speech op het D66-jubileumcongres."}
   ]},
 { id:"muziek", title:"De artiestenketting", kind:"music", color:"#5cf2a6", max:2,
@@ -248,7 +272,8 @@ var ROUNDS = [
 /* ===================== STATE ===================== */
 var STORE="oudnieuwquiz2026";
 var S=load()||{players:[],screen:"setup",r:0,q:0,awards:{},rev:{},feud:{},est:{},done:{}};
-var board=false,resetArm=false;
+S.ans=S.ans||{};S.kicked=S.kicked||{};
+var board=false,resetArm=false,modal=null;
 var LET=["A","B","C","D"], COL=["#ffc93c","#ff4d9d","#38d9ff","#5cf2a6"];
 function load(){try{var j=localStorage.getItem(STORE);return j?JSON.parse(j):null}catch(e){return null}}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}}
@@ -256,13 +281,16 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp
 function key(r,q){return r+"-"+q}
 function nl(n){return Number(n).toLocaleString("nl-NL")}
 function rnd(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function perm(r,q,n){var a=[],i,j,f=rnd(r*977+q*31+11);for(i=0;i<n;i++)a.push(i);for(i=n-1;i>0;i--){j=Math.floor(f()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+function perm(r,q,n){var a=[],i,j,f=rnd(r*977+q*31+11+(S.seed||0));for(i=0;i<n;i++)a.push(i);for(i=n-1;i>0;i--){j=Math.floor(f()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+function order(r){var n=ROUNDS[r].items.length,a=[],i,j;for(i=0;i<n;i++)a.push(i);if(!S.seed||ROUNDS[r].kind==="music")return a;var f=rnd(S.seed+r*7919);for(i=n-1;i>0;i--){j=Math.floor(f()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+function IT(r,q){return ROUNDS[r].items[order(r)[q]]}
+function newSeed(){return 1+Math.floor(Math.random()*999999)}
 function lastLetter(s){var t=s.toLowerCase().replace(/[^a-z]/g,"");return t.charAt(t.length-1).toUpperCase()}
 function firstLetter(s){return s.replace(/[^A-Za-z]/g,"").charAt(0).toUpperCase()}
 
 /* ===================== PUNTEN ===================== */
 function estResult(r,q){
-  var k=key(r,q),it=ROUNDS[r].items[q],g=(S.est[k]&&S.est[k].g)||{},rows=[];
+  var k=key(r,q),it=IT(r,q),g=(S.est[k]&&S.est[k].g)||{},rows=[];
   S.players.forEach(function(p){
     var raw=g[p.id];if(raw===undefined||raw==="")return;
     var v=parseFloat(String(raw).replace(/\./g,"").replace(",","."));
@@ -318,14 +346,17 @@ function render(){
   else if(S.screen==="rend")h+=vRoundEnd();
   else if(S.screen==="final")h+=vFinal();
   if(board)h+=vBoard();
+  if(modal)h+=vModal();
   document.getElementById("app").innerHTML=h;
   spAfterRender();
+  netAfterRender();
   save();
 }
 function vSetup(){
-  var h='<div class="hero"><h1>Het jaar<br>in quiz</h1><p>Zes rondes over 2026. Een quizmaster bedient dit scherm, de rest schrijft de antwoorden op. Wie zitten er aan tafel?</p></div>';
+  var h='<div class="hero"><h1>Het jaar<br>in quiz</h1><p>Zes rondes over 2026. Een quizmaster bedient dit scherm, de rest antwoordt op de telefoon (of op papier). Wie zitten er aan tafel?</p></div>';
   h+='<div class="card"><div class="row"><input type="text" id="pn" class="grow" placeholder="Naam van een speler" maxlength="20" aria-label="Naam van een speler" autocomplete="off"><button class="btn" data-act="add">Toevoegen</button></div>';
-  h+='<div class="names">'+S.players.map(function(p){return'<span class="name">'+esc(p.name)+'<button data-act="del" data-p="'+p.id+'" aria-label="Verwijder '+esc(p.name)+'">×</button></span>'}).join("")+'</div>';
+  h+='<div class="names">'+S.players.map(function(p){return'<span class="name">'+(p.phone?'<span class="tel" title="Doet mee via telefoon">tel</span>':'')+esc(p.name)+'<button data-act="del" data-p="'+p.id+'" aria-label="Verwijder '+esc(p.name)+'">×</button></span>'}).join("")+'</div>';
+  h+=joinCard();
   h+='<div class="row"><button class="btn pink" data-act="start"'+(S.players.length<2?" disabled style='opacity:.45;cursor:not-allowed'":"")+'>Start de quiz</button><button class="btn ghost" data-act="demo">Vul voorbeeldnamen in</button><span class="muted">'+(S.players.length<2?"Voeg minstens 2 spelers toe.":S.players.length+" spelers")+'</span></div></div>';
   return h;
 }
@@ -336,7 +367,7 @@ function vMenu(){
   });
   h+='</div>';
   var allDone=ROUNDS.every(function(_,i){return S.done[i]});
-  h+='<div class="row">'+(allDone?'<button class="btn pink" data-act="final">Naar de eindstand</button>':'')+'</div>';
+  h+='<div class="row">'+(allDone?'<button class="btn pink" data-act="final">Naar de eindstand</button>':'')+'<button class="btn ghost sm" data-act="qr">Telefoons laten meedoen</button><button class="btn ghost sm" data-act="spiek">Spiekbriefje quizmaster</button><span class="muted netst" data-netst></span></div>';
   h+=scoreTable(true);
   return h;
 }
@@ -344,7 +375,7 @@ function vIntro(){
   var R=ROUNDS[S.r];
   var h='<div class="stage" style="padding-top:10px"><div class="big" style="color:'+R.color+'">Ronde '+(S.r+1)+'</div><h1 class="q" style="font-size:clamp(40px,7vw,84px)">'+esc(R.title)+'</h1>';
   h+='<div class="card" style="border-color:'+R.color+'"><h3 style="font-size:26px;margin-bottom:10px">Spelregels</h3><p style="margin:0;font-size:22px;line-height:1.45">'+esc(R.rules)+'</p>'+(R.note?'<p class="muted" style="margin:12px 0 0">'+esc(R.note)+'</p>':'')+'</div>';
-  h+='<div class="nav"><button class="btn pink" data-act="go">Start ronde</button><button class="btn ghost" data-act="menu">Terug naar het menu</button></div></div>';
+  h+='<div class="nav"><button class="btn pink" data-act="go">Start ronde</button>'+(R.kind==="feud"?'<button class="btn cyan" data-act="spiek">Spiekbriefje openen</button>':'')+'<button class="btn ghost" data-act="menu">Terug naar het menu</button></div></div>';
   return h;
 }
 function kick(R,total){
@@ -359,7 +390,7 @@ function dockNav(R,last){
   return '<div class="nav"><button class="btn ghost sm" data-act="prev"'+(S.q===0?" disabled style='opacity:.4'":"")+'>Vorige</button><button class="btn sm" data-act="next">'+(last?"Einde ronde":"Volgende vraag")+'</button><span class="muted">Pijltjes en spatiebalk werken ook.</span></div>';
 }
 function vQuestion(){
-  var R=ROUNDS[S.r],it=R.items[S.q],k=key(S.r,S.q),rev=!!S.rev[k],total=R.items.length,last=S.q===total-1;
+  var R=ROUNDS[S.r],it=IT(S.r,S.q),k=key(S.r,S.q),rev=!!S.rev[k],total=R.items.length,last=S.q===total-1;
   var h='<div class="stage">'+kick(R,total),dock="";
   if(R.kind==="mc"||R.kind==="quote"){
     h+='<div class="q'+(R.kind==="quote"?" quote":"")+'">'+esc(it.q)+'</div><div class="opts">';
@@ -393,7 +424,7 @@ function vQuestion(){
       h+='<button class="cell '+(open?"open":"closed")+'" data-act="cell" data-i="'+i+'"><span class="n">'+(i+1)+'</span><span class="t">'+(open?esc(a):"· · · · · ·")+'</span><span class="p">'+(open?(i===0?2:1)+" pt":"")+'</span></button>';
       if(open){h+='<div class="claim">'+S.players.map(function(p){var on=f.claim[i]===p.id;return'<button class="pc'+(on?" on":"")+'" data-act="claim" data-i="'+i+'" data-p="'+p.id+'" aria-pressed="'+on+'">'+esc(p.name)+(on?" ✓":"")+'</button>'}).join("")+'</div>'}
     });
-    h+='</div><div class="row"><div class="xs" aria-label="Fouten">'+[0,1,2].map(function(i){return'<span class="x'+(f.x>i?"":" off")+'">X</span>'}).join("")+'</div><button class="btn cyan sm" data-act="strike">Fout antwoord</button><button class="btn ghost sm" data-act="openall">Toon alle antwoorden</button></div>';
+    h+='</div><div class="row"><button class="btn ghost sm" data-act="spiek">Spiekbriefje</button></div><div class="row"><div class="xs" aria-label="Fouten">'+[0,1,2].map(function(i){return'<span class="x'+(f.x>i?"":" off")+'">X</span>'}).join("")+'</div><button class="btn cyan sm" data-act="strike">Fout antwoord</button><button class="btn ghost sm" data-act="openall">Toon alle antwoorden</button></div>';
   }else if(R.kind==="est"){
     h+='<div class="q">'+esc(it.q)+'</div>';
     var g=(S.est[k]&&S.est[k].g)||{};
@@ -407,6 +438,7 @@ function vQuestion(){
       h+='<div class="reveal">'+esc(it.f)+'</div>';
     }
   }
+  h+=ansBox();
   h+='</div><div class="dock">'+dock+dockNav(R,last)+'</div>';
   return h;
 }
@@ -446,7 +478,7 @@ var PAGES_URL="https://sander-it.github.io/2026-quiz/";
 var SP={st:"idle",ctl:null,ready:false,key:null,start:{},want:null,pb:null,playing:false,warn:"",auto:true,started:false,seeks:0,synced:false,t0:0,why:""};
 function spRoll(){return 50+Math.floor(Math.random()*11)}
 function spFmt(s){return Math.floor(s/60)+":"+(s%60<10?"0":"")+(s%60)}
-function spCur(){var R=ROUNDS[S.r];return(S.screen==="q"&&R&&R.kind==="music")?R.items[S.q]:null}
+function spCur(){var R=ROUNDS[S.r];return(S.screen==="q"&&R&&R.kind==="music")?IT(S.r,S.q):null}
 function spBlock(why){SP.st="blocked";SP.why=why;spUI()}
 function spEnsure(){
   if(SP.st!=="idle")return;
@@ -540,6 +572,271 @@ function playerCard(){
   return '<div class="card player"><div class="row"><button id="spbtn" class="btn pink" data-act="spplay">▶ Speel fragment</button><button id="spnew" class="btn ghost sm" data-act="spnew">Ander punt</button><button id="spautob" class="btn ghost sm" data-act="spauto"></button><span id="spstat" class="st" aria-live="polite"></span></div><div class="muted" id="spinfo"></div><div id="spfb"></div></div>';
 }
 
+/* ===================== TELEFOONS (MQTT) EN SPIEKBRIEFJE ===================== */
+/* Spelers antwoorden op hun telefoon. Berichten gaan via een publieke MQTT-broker (geen account nodig).
+   De host luistert op alle brokers tegelijk, een telefoon pakt de eerste die werkt.
+   Er gaat geen vraagtekst en geen goed antwoord over de lijn, alleen namen, antwoorden en scores. */
+var QS=(function(){try{return new URLSearchParams(location.search)}catch(e){return{get:function(){return null},has:function(){return false}}}})();
+var MODE=QS.has("join")?"phone":(QS.has("spiek")?"spiek":"host");
+var MQTT_URL="https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js";
+var QR_URL="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
+var BROKERS=QS.get("broker")?[QS.get("broker")]:["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+function baseUrl(){var h=location.host||"";if(/^https?:$/.test(location.protocol)&&!/claude|anthropic|usercontent/.test(h))return location.origin+location.pathname;return PAGES_URL}
+function joinUrl(){return baseUrl()+"?join="+S.room}
+function spiekUrl(){return baseUrl()+"?spiek=1&s="+(S.seed||0)}
+function mkCode(){var A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",s="";for(var i=0;i<5;i++)s+=A.charAt(Math.floor(Math.random()*A.length));return s}
+function topic(code,t){return"onq26/"+code+"/"+t}
+var LIBS={};
+function loadLib(url,test,cb){
+  if(test()){cb(true);return}
+  if(LIBS[url]){LIBS[url].push(cb);return}
+  LIBS[url]=[cb];var s=document.createElement("script");s.src=url;s.async=true;
+  function done(){var ok=test(),l=LIBS[url];LIBS[url]=null;l.forEach(function(f){f(ok)})}
+  s.onload=done;s.onerror=done;document.head.appendChild(s);
+}
+function qrFill(){
+  var els=document.querySelectorAll("[data-qr]");if(!els.length)return;
+  loadLib(QR_URL,function(){return!!window.qrcode},function(ok){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-qr]"),function(el){
+      var u=el.getAttribute("data-qr");if(el.getAttribute("data-done")===u)return;
+      if(!ok){el.textContent="QR-code laden lukte niet, gebruik de link.";return}
+      try{var q=qrcode(0,"M");q.addData(u);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:1,scalable:true,alt:"QR-code"});el.setAttribute("data-done",u)}catch(e){el.textContent="Gebruik de link."}
+    });
+  });
+}
+
+/* ---------- host ---------- */
+var NET={st:"off",cl:[],last:""};
+function netOn(){return NET.cl.some(function(c){return c.connected})}
+function netStart(){
+  if(NET.st!=="off")return;NET.st="connecting";
+  loadLib(MQTT_URL,function(){return!!window.mqtt},function(ok){
+    if(!ok){NET.st="nolib";netUI();return}
+    BROKERS.forEach(function(u,i){
+      var c;
+      try{c=mqtt.connect(u,{clientId:"onqhost_"+S.room+"_"+i+"_"+Math.random().toString(16).slice(2,8),reconnectPeriod:3000,connectTimeout:8000,keepalive:30,clean:true})}catch(e){return}
+      c.on("connect",function(){c.subscribe(topic(S.room,"up"),{qos:1});NET.last="";netPublish();netUI()});
+      c.on("message",function(t,p){netMsg(p)});
+      c.on("close",netUI);c.on("offline",netUI);c.on("error",function(){});
+      NET.cl.push(c);
+    });
+    setTimeout(function(){if(!netOn())NET.st="fail";netUI()},12000);
+  });
+  netUI();
+}
+function netUI(){
+  var on=netOn(),txt,cls="";
+  if(on){var n=S.players.filter(function(p){return p.phone}).length;txt="Telefoons: verbonden ("+n+" via telefoon)";cls="on"}
+  else if(NET.st==="nolib"){txt="Telefoons: de verbindingscode kon niet laden. Antwoorden kan nog wel op papier.";cls="bad"}
+  else if(NET.st==="fail"){txt="Telefoons: geen verbinding. Dit werkt alleen via de website ("+PAGES_URL+"), niet in de Claude-weergave.";cls="bad"}
+  else txt="Telefoons: verbinden…";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-netst]"),function(el){el.textContent=txt;el.className="muted netst "+cls});
+}
+function uniqName(n,pid){var b=n,i=2;while(S.players.some(function(p){return p.id!==pid&&p.name.toLowerCase()===n.toLowerCase()}))n=b+" "+(i++);return n}
+function netMsg(p){
+  var m;try{m=JSON.parse(String(p))}catch(e){return}
+  if(!m||typeof m.pid!=="string"||m.pid.length>40)return;
+  if(m.t==="join"){
+    var name=String(m.name||"").replace(/\s+/g," ").trim().slice(0,20);if(!name)return;
+    if(S.kicked[m.pid]){if(!m.force)return;delete S.kicked[m.pid]}
+    var ex=S.players.filter(function(x){return x.id===m.pid})[0];
+    if(ex){if((ex.req||ex.name)!==name){ex.req=name;ex.name=uniqName(name,m.pid);render()}else netPublish(true);return}
+    if(S.players.length>=12)return;
+    S.players.push({id:m.pid,name:uniqName(name,m.pid),req:name,phone:1});render();
+  }else if(m.t==="ans"){
+    var k=key(S.r,S.q),R=ROUNDS[S.r];
+    if(S.screen!=="q"||m.k!==k||S.rev[k]||!S.players.some(function(x){return x.id===m.pid}))return;
+    var v=m.v;
+    if(R.kind==="mc"||R.kind==="quote"){v=Number(v);if(!(v>=0&&v<IT(S.r,S.q).o.length))return}
+    else if(R.kind==="ai"){v=Number(v);if(v!==0&&v!==1)return}
+    else if(R.kind==="est"){v=String(v==null?"":v).slice(0,20);if(!v)return;S.est[k]=S.est[k]||{g:{}};S.est[k].g[m.pid]=v;var inp=document.querySelector('[data-guess="'+m.pid+'"]');if(inp&&document.activeElement!==inp)inp.value=v}
+    else if(R.kind==="music"){v={a:String((v&&v.a)||"").slice(0,60),t:String((v&&v.t)||"").slice(0,60)};if(!v.a&&!v.t)return}
+    else return;
+    S.ans[k]=S.ans[k]||{};S.ans[k][m.pid]=v;save();ansUI();netPublish();
+  }
+}
+function netState(){
+  var st={v:1,scr:S.screen,players:S.players.map(function(p){return{id:p.id,name:p.name}}),tot:{}};
+  totals().forEach(function(x){st.tot[x.p.id]=x.t});
+  if(S.screen==="q"||S.screen==="intro"||S.screen==="rend"){var R=ROUNDS[S.r];st.round=S.r+1;st.title=R.title;st.kind=R.kind}
+  if(S.screen==="q"){
+    var R2=ROUNDS[S.r],it=IT(S.r,S.q),k=key(S.r,S.q);
+    st.k=k;st.qn=S.q+1;st.of=R2.items.length;st.lock=!!S.rev[k];
+    if(R2.kind==="mc"||R2.kind==="quote")st.o=perm(S.r,S.q,it.o.length).map(function(oi){return it.o[oi]});
+    if(R2.kind==="est")st.u=it.u;
+    if(st.lock)st.pts=qPoints(S.r,S.q);
+    st.got=Object.keys(S.ans[k]||{});
+  }
+  return st;
+}
+function netPublish(force){
+  if(MODE!=="host"||!NET.cl.length)return;
+  var s=JSON.stringify(netState());if(!force&&s===NET.last)return;NET.last=s;
+  NET.cl.forEach(function(c){if(c.connected)c.publish(topic(S.room,"state"),s,{qos:1,retain:true})});
+}
+function netAfterRender(){if(MODE!=="host")return;qrFill();netUI();netPublish()}
+function autoAward(){
+  var k=key(S.r,S.q),R=ROUNDS[S.r],a=S.ans[k];if(!a||S.rev[k])return;
+  var it=IT(S.r,S.q),good;
+  if(R.kind==="mc"||R.kind==="quote"){var ca=perm(S.r,S.q,it.o.length).indexOf(it.a);good=function(v){return v===ca}}
+  else if(R.kind==="ai")good=function(v){return(v===0)===!!it.real};
+  else return;
+  var m=S.awards[k]=S.awards[k]||{};
+  Object.keys(a).forEach(function(pid){m[pid]=good(a[pid])?1:0});
+}
+function ansText(R,v){
+  if(R.kind==="mc"||R.kind==="quote")return LET[v];
+  if(R.kind==="ai")return v===0?"Echt":"Verzonnen";
+  if(R.kind==="music")return(v.a||"?")+" – "+(v.t||"?");
+  return String(v);
+}
+function ansInner(){
+  var R=ROUNDS[S.r],k=key(S.r,S.q),a=S.ans[k]||{},rev=!!S.rev[k];
+  var n=S.players.filter(function(p){return a[p.id]!==undefined}).length;
+  var h='<span><b>'+n+' van '+S.players.length+'</b> antwoorden binnen via telefoon</span>';
+  h+=S.players.map(function(p){return'<span class="a'+(a[p.id]!==undefined?" in":"")+'">'+esc(p.name)+(a[p.id]!==undefined?" ✓":"")+'</span>'}).join("");
+  if(rev&&n&&R.kind!=="est")h+='<div class="lst">'+S.players.filter(function(p){return a[p.id]!==undefined}).map(function(p){return'<div><b>'+esc(p.name)+':</b> '+esc(ansText(R,a[p.id]))+'</div>'}).join("")+'</div>';
+  return h;
+}
+function ansBox(){
+  var R=ROUNDS[S.r];
+  if(R.kind==="feud"||!S.players.some(function(p){return p.phone}))return"";
+  return'<div class="ansbox" id="ansbox" aria-live="polite">'+ansInner()+'</div>';
+}
+function ansUI(){var el=document.getElementById("ansbox");if(el)el.innerHTML=ansInner()}
+function joinCard(){
+  return'<div class="card join"><div class="qr" data-qr="'+esc(joinUrl())+'">QR-code laden…</div><div style="flex:1;min-width:240px;display:grid;gap:10px"><h3 style="font-size:26px;margin:0">Meedoen met je telefoon</h3><div class="muted">Scan de QR-code, of ga naar <span class="spot">'+esc(joinUrl())+'</span>. Spelers zonder telefoon voeg je hierboven met de hand toe.</div><div class="muted">Spelcode</div><div class="code">'+esc(S.room)+'</div><div class="muted netst" data-netst></div></div></div>';
+}
+function vModal(){
+  var h='<div class="modal" data-act="closemodal"><div class="card" data-keep="1" style="display:grid;gap:14px">';
+  if(modal==="join")h+='<h3 style="font-size:28px;margin:0">Telefoons laten meedoen</h3>'+joinCard().replace('class="card join"','class="join"');
+  else h+='<h3 style="font-size:28px;margin:0">Spiekbriefje voor de quizmaster</h3><div class="join"><div class="qr" data-qr="'+esc(spiekUrl())+'">QR-code laden…</div><div style="flex:1;min-width:220px;display:grid;gap:10px"><div>Scan dit <b>alleen zelf</b> met je telefoon. Je ziet daar alle antwoorden in de volgorde van dit spel, ook die van de Family Feud.</div><div class="muted">Druk je op Nieuw spel, dan verandert de volgorde: scan dan opnieuw.</div></div></div>';
+  return h+'<div><button class="btn" data-act="closemodal">Sluiten</button></div></div></div>';
+}
+
+/* ---------- spiekbriefje (?spiek) ---------- */
+function spiekItem(R,r,q,it){
+  if(R.kind==="feud")return'<b>'+esc(it.q)+'</b><ol class="fa">'+it.a.map(function(a,i){return'<li>'+esc(a)+' <span class="muted">('+(i?1:2)+' pt)</span></li>'}).join("")+'</ol>';
+  if(R.kind==="mc"||R.kind==="quote"){var ca=perm(r,q,it.o.length).indexOf(it.a);return esc(it.q)+'<br><b>'+LET[ca]+': '+esc(it.o[it.a])+'</b>'}
+  if(R.kind==="music")return'<b>'+esc(it.artist)+(it.feat?' ft. '+esc(it.feat):'')+' – '+esc(it.title)+'</b>';
+  if(R.kind==="est")return esc(it.q)+'<br><b>'+nl(it.a)+' '+esc(it.u)+'</b>';
+  if(R.kind==="ai")return esc(it.h)+'<br><b>'+(it.real?"Echt":"Verzonnen")+'</b>';
+  return"";
+}
+function spiekMain(){
+  S.seed=Number(QS.get("s"))||0;
+  var h='<div class="ribbon"></div><div class="top"><div class="logo">Spiekbriefje<small>ALLEEN VOOR DE QUIZMASTER</small></div></div>';
+  h+='<p class="muted" style="margin:0">Alle antwoorden in de volgorde van dit spel. Na Nieuw spel klopt de volgorde niet meer: scan dan opnieuw.</p>';
+  ROUNDS.forEach(function(R,r){
+    h+='<details class="card spk"'+(R.kind==="feud"?" open":"")+'><summary><b>Ronde '+(r+1)+'</b> · '+esc(R.title)+'</summary><ol>';
+    R.items.forEach(function(_,q){h+='<li>'+spiekItem(R,r,q,IT(r,q))+'</li>'});
+    h+='</ol></details>';
+  });
+  document.getElementById("app").innerHTML=h;
+}
+
+/* ---------- telefoon (?join=CODE) ---------- */
+var PH={code:"",pid:"",name:"",st:null,cl:null,bi:0,conn:false,mine:{},draft:{},sig:"",lastJoin:0,err:"",editing:false};
+function phLS(k,v){try{if(v===undefined)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return""}}
+function phoneMain(){
+  PH.code=String(QS.get("join")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
+  PH.pid=phLS("onq26pid");if(!PH.pid){PH.pid="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);phLS("onq26pid",PH.pid)}
+  PH.name=phLS("onq26name-"+PH.code);
+  try{PH.mine=JSON.parse(phLS("onq26mine-"+PH.code)||"{}")}catch(e){PH.mine={}}
+  document.addEventListener("click",phClick);
+  document.addEventListener("input",function(e){var d=e.target.getAttribute&&e.target.getAttribute("data-draft");if(d){PH.draft[d]=e.target.value}});
+  document.addEventListener("keydown",function(e){if(e.key!=="Enter"||!e.target.getAttribute)return;var a=e.target.getAttribute("data-enter");if(a){e.preventDefault();phDo(a)}});
+  phRender(true);
+  if(!PH.code){PH.err="code";phRender(true);return}
+  loadLib(MQTT_URL,function(){return!!window.mqtt},function(ok){if(!ok){PH.err="lib";phRender(true);return}phConnect()});
+}
+function phConnect(){
+  var u=BROKERS[PH.bi%BROKERS.length],c,up=false;
+  try{c=mqtt.connect(u,{clientId:"onqtel_"+PH.pid+"_"+Math.random().toString(16).slice(2,6),reconnectPeriod:3000,connectTimeout:8000,keepalive:30,clean:true})}catch(e){PH.bi++;setTimeout(phConnect,500);return}
+  PH.cl=c;
+  var to=setTimeout(function(){if(!up&&BROKERS.length>1){try{c.end(true)}catch(e){}PH.bi++;phConnect()}},9000);
+  c.on("connect",function(){up=true;clearTimeout(to);PH.conn=true;c.subscribe(topic(PH.code,"state"),{qos:1});if(PH.name)phJoin(false);phResend();phRender(true)});
+  c.on("message",function(t,p){var s;try{s=JSON.parse(String(p))}catch(e){return}PH.st=s;phOnState()});
+  c.on("close",function(){PH.conn=false;phRender()});c.on("error",function(){});
+}
+function phSend(m){m.pid=PH.pid;if(PH.cl&&PH.cl.connected)PH.cl.publish(topic(PH.code,"up"),JSON.stringify(m),{qos:1})}
+function phJoin(force){PH.lastJoin=Date.now();phSend({t:"join",name:PH.name,force:force?1:0})}
+function phMe(){var s=PH.st;if(!s||!s.players)return null;return s.players.filter(function(p){return p.id===PH.pid})[0]||null}
+function phResend(){var s=PH.st;if(s&&s.scr==="q"&&!s.lock&&PH.mine[s.k]!==undefined&&(s.got||[]).indexOf(PH.pid)<0)phSend({t:"ans",k:s.k,v:PH.mine[s.k]})}
+function phOnState(){
+  if(PH.name&&!phMe()&&Date.now()-PH.lastJoin>4000)phJoin(false);
+  phResend();phRender();
+}
+function phSig(){var s=PH.st||{},me=phMe();return[PH.name,PH.editing,PH.conn,PH.err,!!me,me&&me.name,s.scr,s.k,s.lock,s.round,JSON.stringify(s.o||0),s.lock&&s.pts?s.pts[PH.pid]||0:0,s.k?JSON.stringify(PH.mine[s.k]):""].join("|")}
+function phRender(force){
+  var sig=phSig();
+  if(!force&&sig===PH.sig){phSmall();return}
+  PH.sig=sig;
+  document.getElementById("app").innerHTML='<div class="ribbon"></div><div class="top"><div class="logo">Oud &amp; Nieuw Quiz<small>SPEEL MEE OP JE TELEFOON</small></div></div><div class="ph">'+phBody()+'</div>';
+  phSmall();
+  var f=document.querySelector("[data-autofocus]");if(f)try{f.focus()}catch(e){}
+}
+function phSmall(){
+  var s=PH.st||{},me=phMe(),el;
+  el=document.getElementById("phscore");if(el)el.textContent=me&&s.tot?("Jouw score: "+(s.tot[PH.pid]||0)):"";
+  el=document.getElementById("phgot");if(el){var got=s.k&&(s.got||[]).indexOf(PH.pid)>=0;el.textContent=got?"Ontvangen door de quizmaster ✓":(PH.mine[s.k]!==undefined?"Versturen…":"");el.className="phs"+(got?" ok":"")}
+  el=document.getElementById("phconn");if(el){el.textContent=PH.conn?"":"Verbinding wordt hersteld…";el.className="phs bad"}
+}
+function phBody(){
+  var s=PH.st,me=phMe(),h="";
+  if(PH.err==="code")return'<h2>Geen spelcode</h2><p class="phs">Scan de QR-code op het tv-scherm opnieuw.</p>';
+  if(PH.err==="lib")return'<h2>Laden mislukt</h2><p class="phs">De verbindingscode kon niet laden. Controleer je internet en ververs de pagina.</p>';
+  if(!PH.name||PH.editing)return'<h2>Doe mee</h2><label class="phs" for="phname">Je naam</label><input type="text" id="phname" maxlength="20" autocomplete="off" data-enter="join" data-autofocus value="'+esc(PH.name)+'"><button class="btn pink" data-ph="join">Meedoen</button><p class="phs">Spelcode '+esc(PH.code)+'</p>';
+  h+='<div id="phconn"></div>';
+  if(!PH.conn&&!s)return h+'<h2>Verbinden…</h2><p class="phs">Even geduld, we zoeken de quiz op.</p>';
+  if(!me)return h+'<h2>Aanmelden…</h2><p class="phs">Je naam gaat naar de quizmaster. Lukt het niet? Vraag of de quiz al open staat.</p><button class="btn ghost sm" data-ph="rejoin">Opnieuw aanmelden</button>';
+  h+='<div class="row"><b style="font-size:22px">'+esc(me.name)+'</b><span class="phs" id="phscore"></span><button class="btn ghost sm" data-ph="rename" style="margin-left:auto">Naam wijzigen</button></div>';
+  if(!s||s.scr!=="q"){
+    if(s&&s.scr==="intro")return h+'<h2>Ronde '+s.round+': '+esc(s.title)+'</h2><p class="phs">Luister naar de uitleg. De eerste vraag komt zo.</p>';
+    if(s&&s.scr==="final"){var tot=s.tot||{},mine=tot[PH.pid]||0,rank=1+Object.keys(tot).filter(function(id){return tot[id]>mine}).length;return h+'<div class="phres">Gelukkig Nieuwjaar!</div><p class="phs" style="text-align:center">Je eindigde op plek '+rank+' met '+mine+' punten.</p>'}
+    return h+'<h2>Kijk naar het scherm</h2><p class="phs">Je bent erbij. De volgende vraag verschijnt hier vanzelf.</p>';
+  }
+  h+='<p class="phs" style="margin:0">Ronde '+s.round+' · vraag '+s.qn+' van '+s.of+'</p>';
+  var k=s.k,mineV=PH.mine[k],lock=!!s.lock;
+  if(s.kind==="feud")return h+'<h2>Deze speel je hardop</h2><p class="phs">Roep je antwoord naar de quizmaster. Punten komen vanzelf in je score.</p>';
+  if(s.kind==="mc"||s.kind==="quote"||s.kind==="ai"){
+    var opts=s.kind==="ai"?["Echt","Verzonnen"]:(s.o||[]);
+    h+='<h2>'+(s.kind==="ai"?"Echt of verzonnen?":"Kies je antwoord")+'</h2>';
+    h+=opts.map(function(o,i){var sel=mineV===i;return'<button class="phb'+(sel?" sel":(lock&&mineV!==undefined?" dim":""))+'" style="--c:'+(s.kind==="ai"?(i?"#ff6b5e":"#5cf2a6"):COL[i])+'" data-ph="pick" data-v="'+i+'"'+(lock?" disabled":"")+'><span class="l">'+(s.kind==="ai"?(i?"✗":"✓"):LET[i])+'</span>'+esc(o)+'</button>'}).join("");
+  }else if(s.kind==="est"){
+    var d=PH.draft[k]!==undefined?PH.draft[k]:(mineV!==undefined?mineV:"");
+    h+='<h2>Jouw schatting</h2><label class="phs" for="phest">In '+esc(s.u||"")+'</label><input type="text" id="phest" inputmode="decimal" autocomplete="off" data-draft="'+esc(k)+'" data-enter="send" value="'+esc(d)+'"'+(lock?" disabled":"")+'>';
+    if(!lock)h+='<button class="btn pink" data-ph="send">'+(mineV!==undefined?"Wijzig schatting":"Verstuur")+'</button>';
+  }else if(s.kind==="music"){
+    var da=PH.draft[k+"a"]!==undefined?PH.draft[k+"a"]:(mineV?mineV.a:""),dt=PH.draft[k+"t"]!==undefined?PH.draft[k+"t"]:(mineV?mineV.t:"");
+    h+='<h2>Welk nummer is dit?</h2><label class="phs" for="pha">Artiest</label><input type="text" id="pha" autocomplete="off" data-draft="'+esc(k)+'a" value="'+esc(da)+'"'+(lock?" disabled":"")+'><label class="phs" for="pht">Titel</label><input type="text" id="pht" autocomplete="off" data-draft="'+esc(k)+'t" data-enter="send" value="'+esc(dt)+'"'+(lock?" disabled":"")+'>';
+    if(!lock)h+='<button class="btn pink" data-ph="send">'+(mineV!==undefined?"Wijzig antwoord":"Verstuur")+'</button>';
+  }
+  h+='<p id="phgot" class="phs"></p>';
+  if(lock){
+    var pts=s.pts?s.pts[PH.pid]||0:0;
+    if(pts)h+='<div class="phres" style="color:var(--mint)">Goed! +'+pts+'</div>';
+    else if(s.kind==="music")h+='<p class="phs">De quizmaster deelt de punten uit.</p>';
+    else h+='<div class="phres" style="color:var(--coral)">'+(mineV===undefined?"Te laat…":"Helaas, geen punten")+'</div>';
+  }else h+='<p class="phs">Je kunt je antwoord wijzigen tot de quizmaster het antwoord toont.</p>';
+  return h;
+}
+function phSave(){phLS("onq26mine-"+PH.code,JSON.stringify(PH.mine))}
+function phDo(a,t){
+  var s=PH.st;
+  if(a==="join"){var el=document.getElementById("phname"),n=el?el.value.replace(/\s+/g," ").trim().slice(0,20):"";if(!n)return;PH.name=n;PH.editing=false;phLS("onq26name-"+PH.code,n);phJoin(true);phRender(true);return}
+  if(a==="rename"){PH.editing=true;phRender(true);return}
+  if(a==="rejoin"){phJoin(true);return}
+  if(!s||s.scr!=="q"||s.lock)return;
+  if(a==="pick"){var v=Number(t.getAttribute("data-v"));PH.mine[s.k]=v;phSave();phSend({t:"ans",k:s.k,v:v});phRender(true);return}
+  if(a==="send"){
+    if(s.kind==="est"){var e=document.getElementById("phest"),val=e?e.value.trim():"";if(!val)return;PH.mine[s.k]=val;phSave();phSend({t:"ans",k:s.k,v:val})}
+    else if(s.kind==="music"){var ea=document.getElementById("pha"),et=document.getElementById("pht"),mv={a:ea?ea.value.trim():"",t:et?et.value.trim():""};if(!mv.a&&!mv.t)return;PH.mine[s.k]=mv;phSave();phSend({t:"ans",k:s.k,v:mv})}
+    phRender(true);
+  }
+}
+function phClick(e){var t=e.target.closest("[data-ph]");if(!t||t.disabled)return;phDo(t.getAttribute("data-ph"),t)}
+
 /* ===================== ACTIES ===================== */
 function addPlayer(){
   var el=document.getElementById("pn");if(!el)return;
@@ -556,16 +853,16 @@ function next(){
   else{S.done[S.r]=true;S.screen="rend";render();window.scrollTo(0,0);burst(3)}
 }
 function prev(){if(S.q>0)goQ(S.q-1)}
-function reveal(){var k=key(S.r,S.q);S.rev[k]=true;render();if(ROUNDS[S.r].kind==="est")burst(1)}
+function reveal(){var k=key(S.r,S.q);autoAward();S.rev[k]=true;render();if(ROUNDS[S.r].kind==="est")burst(1)}
 function act(e){
   var t=e.target.closest("[data-act]");if(!t)return;
   var a=t.getAttribute("data-act"),pid=t.getAttribute("data-p"),k=key(S.r,S.q);
   if(a==="closeboard"){if(e.target.closest("[data-keep]")&&t.classList.contains("modal"))return;board=false;render();return}
   if(a==="add")addPlayer();
-  else if(a==="del"){S.players=S.players.filter(function(p){return p.id!==pid});render()}
+  else if(a==="del"){S.players=S.players.filter(function(p){if(p.id===pid&&p.phone)S.kicked[pid]=1;return p.id!==pid});render()}
   else if(a==="demo"){S.players=["Anna","Bram","Chris","Daan","Eva","Fleur"].map(function(n,i){return{id:"d"+i,name:n}});render()}
-  else if(a==="start"){if(S.players.length>=2){S.screen="menu";render()}}
-  else if(a==="reset"){if(resetArm){resetArm=false;S={players:S.players,screen:"menu",r:0,q:0,awards:{},rev:{},feud:{},est:{},done:{}};render()}else{resetArm=true;render();setTimeout(function(){resetArm=false;if(S.screen==="menu")render()},4000)}}
+  else if(a==="start"){if(S.players.length>=2){if(!S.seed)S.seed=newSeed();S.screen="menu";render()}}
+  else if(a==="reset"){if(resetArm){resetArm=false;S={players:S.players,screen:"menu",r:0,q:0,awards:{},rev:{},feud:{},est:{},done:{},ans:{},kicked:S.kicked,room:S.room,seed:newSeed()};render()}else{resetArm=true;render();setTimeout(function(){resetArm=false;if(S.screen==="menu")render()},4000)}}
   else if(a==="menu"){S.screen="menu";board=false;render();window.scrollTo(0,0)}
   else if(a==="board"){board=true;render()}
   else if(a==="open"){S.r=Number(t.getAttribute("data-r"));S.q=0;S.screen="intro";render();window.scrollTo(0,0)}
@@ -578,21 +875,25 @@ function act(e){
   else if(a==="cell"){var f=S.feud[k]=S.feud[k]||{open:{},claim:{},x:0},i=Number(t.getAttribute("data-i"));f.open[i]=!f.open[i];if(!f.open[i])delete f.claim[i];render()}
   else if(a==="claim"){var f2=S.feud[k],j=Number(t.getAttribute("data-i"));f2.claim[j]=f2.claim[j]===pid?null:pid;render()}
   else if(a==="strike"){var f3=S.feud[k]=S.feud[k]||{open:{},claim:{},x:0};f3.x=(f3.x+1)%4;render()}
-  else if(a==="openall"){var f4=S.feud[k]=S.feud[k]||{open:{},claim:{},x:0};ROUNDS[S.r].items[S.q].a.forEach(function(_,n){f4.open[n]=true});render()}
+  else if(a==="openall"){var f4=S.feud[k]=S.feud[k]||{open:{},claim:{},x:0};IT(S.r,S.q).a.forEach(function(_,n){f4.open[n]=true});render()}
+  else if(a==="qr"){modal="join";render()}
+  else if(a==="spiek"){modal="spiek";render()}
+  else if(a==="closemodal"){if(e.target.closest("[data-keep]")&&t.classList.contains("modal"))return;modal=null;render()}
   else if(a==="spplay")spToggle();
   else if(a==="spnew")spPlay(true);
   else if(a==="spauto"){SP.auto=!SP.auto;spUI()}
   else if(a==="final"){S.screen="final";render();window.scrollTo(0,0);burst(8)}
   else if(a==="boom")burst(8);
 }
-document.addEventListener("click",act);
+if(MODE==="host")document.addEventListener("click",act);
 document.addEventListener("input",function(e){
   var g=e.target.getAttribute&&e.target.getAttribute("data-guess");
   if(g){var k=key(S.r,S.q);S.est[k]=S.est[k]||{g:{}};S.est[k].g[g]=e.target.value;save()}
 });
 document.addEventListener("keydown",function(e){
+  if(MODE!=="host")return;
   if(e.target.tagName==="INPUT"){if(e.key==="Enter"&&e.target.id==="pn"){e.preventDefault();addPlayer()}return}
-  if(S.screen!=="q"||board)return;
+  if(S.screen!=="q"||board||modal)return;
   var R=ROUNDS[S.r],k=key(S.r,S.q);
   if(e.key==="ArrowRight"){e.preventDefault();next()}
   else if(e.key==="ArrowLeft"){e.preventDefault();prev()}
@@ -619,7 +920,9 @@ function tick(){
 }
 if(!still){tick();setInterval(function(){if(P.length<200&&!document.hidden)fire(Math.random()*W,H*(.1+Math.random()*.35),36,PAL[Math.floor(Math.random()*PAL.length)])},3200)}
 
-render();
+if(MODE==="phone")phoneMain();
+else if(MODE==="spiek")spiekMain();
+else{if(!S.room)S.room=mkCode();render();netStart()}
 </script>
 </body>
 </html>
