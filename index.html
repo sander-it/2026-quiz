@@ -645,7 +645,7 @@ function finSkip(){
 function vFinal(){
   var tt=totals(),h='<div class="stage">';
   if(FIN.cnt>0){
-    return h+'<div class="fin-count"><div class="ringp" key="'+FIN.cnt+'"></div><div class="cd" key="'+FIN.cnt+'">'+FIN.cnt+'</div><p class="drum">Trommelroffel…</p></div><div class="nav"><button class="btn ghost sm" data-act="finskip">Overslaan</button></div></div>';
+    return h+'<div class="fin-count"><div class="ringp" key="'+FIN.cnt+'"></div><div class="cd" key="'+FIN.cnt+'">'+FIN.cnt+'</div><p class="drum">Tromgeroffel…</p></div><div class="nav"><button class="btn ghost sm" data-act="finskip">Overslaan</button></div></div>';
   }
   if(FIN.head)h+='<div class="hero'+(FIN.cur===1?" fadein":"")+'" style="padding-bottom:0"><h1 style="font-size:clamp(40px,8vw,92px)">Gelukkig<br>Nieuwjaar!</h1><p>Het is middernacht en de eindstand van 2026 staat vast.</p></div>';
   else h+='<div class="hero" style="padding-bottom:0"><h1 style="font-size:clamp(40px,8vw,92px)">De eindstand</h1><p'+(FIN.sus?' class="drum" style="color:var(--gold)"':'')+'>'+(FIN.sus?"En de winnaar is…":"Wie wordt de kampioen van 2026?")+'</p></div>';

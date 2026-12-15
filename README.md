@@ -62,4 +62,4 @@ Alle inhoud staat bovenin `index.html` in het `ROUNDS`-blok. Pas daar de vragen,
 
 ## Eindstand
 
-De eindstand is een onthulling in stappen, een beetje zoals bij Kahoot: aftellen met trommelroffel, dan onthult het scherm plek 3 en plek 2, daarna volgt een spannende pauze ("En de winnaar is…"), de winnaar met kroon en vuurwerk, en als laatste de volledige tabel. Met "Overslaan" ga je meteen naar het eindresultaat. De telefoons zien de uitslag pas als de onthulling klaar is. Heeft de browser "minder beweging" aan, dan staat het eindresultaat meteen op het scherm.
+De eindstand is een onthulling in stappen, een beetje zoals bij Kahoot: aftellen met tromgeroffel, dan onthult het scherm plek 3 en plek 2, daarna volgt een spannende pauze ("En de winnaar is…"), de winnaar met kroon en vuurwerk, en als laatste de volledige tabel. Met "Overslaan" ga je meteen naar het eindresultaat. De telefoons zien de uitslag pas als de onthulling klaar is. Heeft de browser "minder beweging" aan, dan staat het eindresultaat meteen op het scherm.
