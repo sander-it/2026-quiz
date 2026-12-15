@@ -1,4 +1,4 @@
-# Oud & Nieuw Quiz 2026
+# Eindejaarsquiz Meubilair 2026
 
 Een vrolijke quiz-app voor de vriendengroep op oudejaarsavond. Eén HTML-bestand, geen build. Externe onderdelen: Google Fonts, de Spotify-speler, MQTT.js en een QR-codegenerator (beide via cdn.jsdelivr.net).
 

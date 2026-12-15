@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Oud & Nieuw Quiz 2026</title>
+<title>Eindejaarsquiz Meubilair 2026</title>
 <meta name="claude:search" content="Een vrolijke quiz-app voor een vriendengroep op oudejaarsavond, met zes rondes over 2026: algemene kennis, Family Feud, wie zei dit, een artiestenketting, schatten en echt of AI. Een quizmaster bedient het scherm, spelers antwoorden op hun telefoon zoals bij Kahoot, en er is een live tussenstand. Donkerblauw met goud, roze en cyaan, met vuurwerk en confetti. Ook te vinden als pubquiz, nieuwjaarsquiz of jaarquiz.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,7 +25,7 @@ body{background:radial-gradient(1200px 700px at 80% -10%,#2b2a8f55,transparent 6
 #app{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 20px 40px;min-height:100vh;display:flex;flex-direction:column;gap:18px}
 .ribbon{height:10px;margin:0 -20px;background:repeating-linear-gradient(115deg,var(--gold) 0 26px,var(--pink) 26px 52px,var(--cyan) 52px 78px)}
 .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:6px}
-.logo{font-family:var(--display);font-size:clamp(22px,3vw,30px);line-height:1;color:var(--gold);letter-spacing:.5px;margin-right:auto;text-shadow:3px 3px 0 var(--pink)}
+.logo{font-family:var(--display);font-size:clamp(20px,3vw,30px);line-height:1.2;color:var(--gold);letter-spacing:.5px;margin-right:auto;text-shadow:3px 3px 0 var(--pink)}
 .logo small{display:block;font-family:var(--body);font-size:13px;color:var(--mute);letter-spacing:2px;text-shadow:none;margin-top:4px;font-weight:500}
 .pill{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);background:#12175a;border-radius:999px;padding:6px 14px;font-weight:600;font-size:16px}
 .clock{border-color:var(--gold);color:var(--gold)}
@@ -398,7 +398,7 @@ function clockText(){
 /* ===================== WEERGAVE ===================== */
 function topbar(){
   var show=S.screen!=="setup";
-  var h='<div class="ribbon"></div><div class="top"><div class="logo">Oud &amp; Nieuw Quiz<small>2026 TERUGBLIK</small></div>';
+  var h='<div class="ribbon"></div><div class="top"><div class="logo">Eindejaarsquiz Meubilair 2026</div>';
   if(show){
     h+='<span class="pill clock" title="Tijd tot middernacht"><span>Richting 2027</span><b>'+clockText()+'</b></span>';
     h+='<button class="btn ghost sm" data-act="board">Tussenstand</button>';
@@ -587,7 +587,7 @@ function spPlay(reroll){
   var k=key(S.r,S.q);
   if(reroll||!SP.start[k])SP.start[k]=spRoll();
   SP.key=k;SP.want={sp:it.sp,start:SP.start[k]};SP.seeks=0;SP.synced=false;SP.warn="";SP.pb=null;SP.playing=false;SP.started=true;SP.t0=Date.now();
-  try{navigator.mediaSession.metadata=new MediaMetadata({title:"Muziekronde",artist:"Oud & Nieuw Quiz"})}catch(e){}
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:"Muziekronde",artist:"Eindejaarsquiz Meubilair 2026"})}catch(e){}
   try{SP.ctl.loadUri("spotify:track:"+it.sp,false,SP.want.start);SP.ctl.play()}catch(e){SP.warn="fout"}
   spUI();
 }
@@ -852,7 +852,7 @@ function phRender(force){
   var sig=phSig();
   if(!force&&sig===PH.sig){phSmall();return}
   PH.sig=sig;
-  document.getElementById("app").innerHTML='<div class="ribbon"></div><div class="top"><div class="logo">Oud &amp; Nieuw Quiz<small>SPEEL MEE OP JE TELEFOON</small></div></div><div class="ph">'+phBody()+'</div>';
+  document.getElementById("app").innerHTML='<div class="ribbon"></div><div class="top"><div class="logo">Eindejaarsquiz Meubilair 2026<small>SPEEL MEE OP JE TELEFOON</small></div></div><div class="ph">'+phBody()+'</div>';
   phSmall();
   var f=document.querySelector("[data-autofocus]");if(f)try{f.focus()}catch(e){}
 }
