@@ -13,7 +13,7 @@ Zet eerst GitHub Pages aan: Settings → Pages → "Deploy from a branch", branc
 ## Rondes
 
 1. Algemene kennis 2026 (15 meerkeuzevragen)
-2. Google Family Feud (6 vragen, hardop; plek 1 = 6 punten, plek 2 = 5, en zo door tot plek 6 = 1 punt)
+2. Google Family Feud (8 vragen uit Google Year in Search 2026 voor Nederland, hardop; plek 1 = 6 punten, plek 2 = 5, en zo door tot plek 6 = 1 punt)
 3. Wie heeft dit gezegd? (15 uitspraken, waaronder 3 twijfelachtige)
 4. De artiestenketting (10 nummers, laatste letter van de ene artiest = eerste letter van de volgende)
 5. Inschattingsronde (15 getallen, 2 punten voor de dichtstbijzijnde, 1 voor de tweede)
