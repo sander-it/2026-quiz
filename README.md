@@ -1,6 +1,6 @@
-# Eindejaarsquiz Meubilair 2026
+# Eindejaarsquiz Meubilair 2027
 
-Een vrolijke quiz-app voor de vriendengroep op oudejaarsavond. Eén HTML-bestand, geen build. Externe onderdelen: Google Fonts, de Spotify-speler, MQTT.js en een QR-codegenerator (beide via cdn.jsdelivr.net).
+Een quiz-app in game-showstijl (donkere tv-studio, naar De Slimste Mens) voor de vriendengroep op oudejaarsavond. Eén HTML-bestand, geen build. Externe onderdelen: Google Fonts, de Spotify-speler, MQTT.js en een QR-codegenerator (beide via cdn.jsdelivr.net).
 
 ## Gebruiken
 
