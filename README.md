@@ -16,14 +16,14 @@ Zet eerst GitHub Pages aan: Settings → Pages → "Deploy from a branch", branc
 2. Google Family Feud (8 vragen uit Google Year in Search 2026 voor Nederland, hardop; plek 1 = 6 punten, plek 2 = 5, en zo door tot plek 6 = 1 punt)
 3. Wie heeft dit gezegd? (15 uitspraken, waaronder 3 twijfelachtige)
 4. De artiestenketting (10 nummers, laatste letter van de ene artiest = eerste letter van de volgende)
-5. Inschattingsronde (15 getallen, 2 punten voor de dichtstbijzijnde, 1 voor de tweede)
+5. Puzzel (8 kaarten met elk 3 verborgen antwoorden en 4 aanwijzingen per antwoord; de quizmaster typt het genoemde antwoord, goed = 4 punten, dus maximaal 12 per kaart)
 6. Echt of AI? (15 koppen, 8 echt en 7 verzonnen)
 
 ## Antwoorden via de telefoon
 
 - Op het startscherm staan een QR-code en een spelcode van 5 tekens. Later binnenkomers? Menu → "Telefoons laten meedoen".
 - Meerkeuze, quotes en Echt of AI: grote knoppen op de telefoon. Bij "Toon antwoord" krijgt iedereen die via de telefoon antwoordde automatisch 1 punt of 0 punten. Je kunt daarna nog bijstellen met de plus- en minknoppen.
-- Inschattingsronde: het getal komt vanzelf in het invulveld op de tv.
+- Puzzel: de aanwijzingen staan op de tv, de telefoon zegt dat je hardop speelt.
 - Muziek: spelers typen artiest en titel. Na elk nummer gaat het meteen door naar het volgende, zonder antwoord. Op de laatste vraag druk je op "Toon alle antwoorden": dan zie je alle 10 nummers met wat iedereen invulde en deel je per nummer zelf punten uit.
 - Family Feud speel je hardop; de telefoon zegt dat ook.
 - Op de tv zie je wie al geantwoord heeft, niet wát. Tot het onthullen kan iemand zijn antwoord nog wijzigen.
