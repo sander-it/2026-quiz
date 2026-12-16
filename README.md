@@ -16,7 +16,7 @@ Zet eerst GitHub Pages aan: Settings → Pages → "Deploy from a branch", branc
 2. Google Family Feud (8 vragen uit Google Year in Search 2026 voor Nederland, hardop; plek 1 = 6 punten, plek 2 = 5, en zo door tot plek 6 = 1 punt)
 3. Wie heeft dit gezegd? (15 uitspraken, waaronder 3 twijfelachtige)
 4. De artiestenketting (10 nummers, laatste letter van de ene artiest = eerste letter van de volgende)
-5. Puzzel (8 kaarten met elk 3 verborgen antwoorden en 4 aanwijzingen per antwoord; de quizmaster typt het genoemde antwoord, goed = 4 punten, dus maximaal 12 per kaart)
+5. Puzzel (8 kaarten met elk 3 verborgen antwoorden en 4 aanwijzingen per antwoord; de quizmaster typt het genoemde antwoord, goed = 4 punten, dus maximaal 12 per kaart; elke kaart heeft een timer van 1 minuut die je zelf start, daarna kan er niet meer getypt worden en onthul je de antwoorden)
 6. Echt of AI? (15 koppen, 8 echt en 7 verzonnen)
 
 ## Antwoorden via de telefoon

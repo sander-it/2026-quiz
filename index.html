@@ -147,6 +147,13 @@ input[type=text]:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .chain i.cur{border-color:var(--pink);color:var(--pink);box-shadow:}
 .pzc{display:flex;flex-direction:column;gap:0;padding:24px;border-radius:24px}
 .pzt{margin:0 0 8px;font-family:var(--display);font-weight:700;font-size:44px;text-transform:uppercase;letter-spacing:.03em}
+.pztimer{display:flex;align-items:center;gap:16px;padding:8px 0 16px}
+.pzbar{flex:1;height:12px;border-radius:99px;background:var(--k2c0608aa);overflow:hidden;border:1px solid var(--kfff4f055)}
+.pzbar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--kfff4f0),var(--kffd9d0));transition:width .2s linear}
+.pztime{min-width:84px;font-size:28px;font-variant-numeric:tabular-nums}
+.pztime.low{animation:pzlow 1s steps(2,jump-none) infinite}
+@keyframes pzlow{50%{filter:brightness(1.35)}}
+.pzans .ans:disabled{cursor:default}
 .pzrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:start;padding:16px 0;border-top:1px solid var(--kfff4f022)}
 .pzn{width:64px;height:44px;margin-top:6px}
 .pzclues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -349,8 +356,8 @@ var ROUNDS = [
 
 /* ===================== STATE ===================== */
 var STORE="oudnieuwquiz2026";
-var S=load()||{players:[],screen:"setup",r:0,q:0,awards:{},rev:{},feud:{},puz:{},done:{}};
-S.ans=S.ans||{};S.kicked=S.kicked||{};S.puz=S.puz||{};
+var S=load()||{players:[],screen:"setup",r:0,q:0,awards:{},rev:{},feud:{},puz:{},pzt:{},done:{}};
+S.ans=S.ans||{};S.kicked=S.kicked||{};S.puz=S.puz||{};S.pzt=S.pzt||{};
 var board=false,resetArm=false,modal=null;
 var LET=["A","B","C","D"], COL=["#ffffff","#ffd23f","#8db8ff","#5fe39a"];
 function load(){try{var j=localStorage.getItem(STORE);return j?JSON.parse(j):null}catch(e){return null}}
@@ -444,6 +451,17 @@ function fdTry(){
   fdPop=null;fdShake=false;
 }
 function fpts(i){return Math.max(1,6-i)}
+var PZT=60000,pzShownDone={};
+function pzT(k){var t=S.pzt[k];if(!t||!t.end)return{st:"idle",left:PZT};var l=t.end-Date.now();return l>0?{st:"run",left:Math.min(l,PZT)}:{st:"done",left:0}}
+function pzClock(ms){var sec=Math.ceil(ms/1000);return("0"+Math.floor(sec/60)).slice(-2)+":"+("0"+(sec%60)).slice(-2)}
+function pzTick(){
+  if(S.screen!=="q"||modal||board)return;var R=ROUNDS[S.r];if(!R||R.kind!=="puz")return;
+  var k=key(S.r,S.q),t=pzT(k),f=document.getElementById("pzfill"),c=document.getElementById("pztime");
+  if(t.st==="done"&&!pzShownDone[k]){pzShownDone[k]=true;pzMsg="Tijd is om. Onthul de antwoorden en deel de punten uit.";pzBad=false;render();return}
+  if(f)f.style.width=(t.left/PZT*100)+"%";
+  if(c){c.textContent=pzClock(t.left);c.classList.toggle("low",t.st==="run"&&t.left<=10000)}
+}
+setInterval(pzTick,200);
 var PZP=4,pzPop=null,pzShake=false,pzBad=false,pzMsg="",pzLast="";
 function pzFind(typed,ans){
   var t=fdNorm(typed);if(t.replace(/ /g,"").length<2)return-1;
@@ -459,6 +477,7 @@ function pzFind(typed,ans){
 function pzTry(){
   var R=ROUNDS[S.r];if(S.screen!=="q"||R.kind!=="puz")return;
   var el=document.getElementById("pzin"),typed=el?el.value:pzLast;if(!fdNorm(typed))return;
+  if(pzT(key(S.r,S.q)).st!=="run")return;
   var k=key(S.r,S.q),it=IT(S.r,S.q),f=S.puz[k]=S.puz[k]||{open:{},claim:{}},i=pzFind(typed,it.a);
   pzShake=false;pzBad=false;pzPop=null;
   if(i<0){pzBad=true;pzShake=true;pzMsg="Dat staat niet bij deze kaart. Probeer iets anders.";pzLast=typed}
@@ -629,17 +648,19 @@ function vQuestion(){
     h+='</div><div class="fdtype"><input type="text" id="fdin" class="'+(fdShake?"shake":"")+'" value="'+esc(fdLast)+'" placeholder="Typ een antwoord uit de lijst" aria-label="Typ een antwoord uit de lijst" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" data-act="fdtry">Controleer</button></div><div class="fdmsg'+(fdBad?" no":"")+'" id="fdmsg" role="status" aria-live="polite">'+esc(fdMsg)+'</div>';
     h+='<div class="row"><button class="btn ghost sm" data-act="spiek">Spiekbriefje</button></div><div class="row"><div class="xs" aria-label="Fouten">'+[0,1,2].map(function(i){return'<span class="x'+(f.x>i?"":" off")+'">X</span>'}).join("")+'</div><button class="btn cyan sm" data-act="strike">Fout antwoord</button><button class="btn ghost sm" data-act="openall">Toon alle antwoorden</button></div>';
   }else if(R.kind==="puz"){
-    var pf=S.puz[k]||{open:{},claim:{}};
+    var pf=S.puz[k]||{open:{},claim:{}},tm=pzT(k);
+    pzShownDone[k]=tm.st==="done";
     h+='<div class="card pzc"><h2 class="pzt">Kaart '+(S.q+1)+'</h2>';
+    h+='<div class="pztimer"><div class="pzbar" role="progressbar" aria-label="Resterende tijd" aria-valuemin="0" aria-valuemax="60" aria-valuenow="'+Math.ceil(tm.left/1000)+'"><i id="pzfill" style="width:'+(tm.left/PZT*100)+'%"></i></div><span class="ov r pztime'+(tm.st==="run"&&tm.left<=10000?" low":"")+'" id="pztime">'+pzClock(tm.left)+'</span>'+(tm.st==="idle"?'<button class="btn pink sm" data-act="pzstart">Start</button>':'')+'</div>';
     it.a.forEach(function(x,i){
       var open=!!pf.open[i];
       h+='<div class="pzrow'+(open?" done":"")+(pzPop===i?" pop":"")+'"><i class="ov b pzn">'+(i+1)+'</i><div class="pzbody"><div class="pzclues">'+x.c.map(function(c){return'<div class="cl">'+esc(c)+'</div>'}).join("")+'</div>';
-      h+='<div class="pzans"><button class="ans '+(open?"open":"shut")+'" data-act="pzcell" data-i="'+i+'" aria-label="'+(open?"Antwoord verbergen":"Antwoord tonen")+'">'+(open?esc(x.n):"? ? ?")+'</button><i class="ov r pts">'+(open?"+"+PZP:"")+'</i></div>';
+      h+='<div class="pzans"><button class="ans '+(open?"open":"shut")+'" data-act="pzcell" data-i="'+i+'"'+(tm.st==="done"?"":" disabled")+' aria-label="'+(open?"Antwoord verbergen":"Antwoord tonen")+'">'+(open?esc(x.n):"? ? ?")+'</button><i class="ov r pts">'+(open?"+"+PZP:"")+'</i></div>';
       if(open){h+='<div class="claim">'+S.players.map(function(p){var on=pf.claim[i]===p.id;return'<button class="pc'+(on?" on":"")+'" data-act="pzclaim" data-i="'+i+'" data-p="'+p.id+'" aria-pressed="'+on+'">'+esc(p.name)+(on?" ✓":"")+'</button>'}).join("")+'</div>'}
       h+='</div></div>';
     });
-    h+='</div><div class="fdtype"><input type="text" id="pzin" class="'+(pzShake?"shake":"")+'" value="'+esc(pzLast)+'" placeholder="Typ een antwoord" aria-label="Typ een antwoord" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" data-act="pztry">Controleer</button></div><div class="fdmsg'+(pzBad?" no":"")+'" id="pzmsg" role="status" aria-live="polite">'+esc(pzMsg)+'</div>';
-    h+='<div class="row"><button class="btn ghost sm" data-act="spiek">Spiekbriefje</button><button class="btn ghost sm" data-act="pzall">Toon alle antwoorden</button></div>';
+    h+='</div><div class="fdtype"><input type="text" id="pzin" class="'+(pzShake?"shake":"")+'" value="'+esc(pzLast)+'" placeholder="'+(tm.st==="run"?"Typ een antwoord":(tm.st==="done"?"De tijd is om":"Druk op Start"))+'" aria-label="Typ een antwoord"'+(tm.st==="run"?"":" disabled")+' autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" data-act="pztry"'+(tm.st==="run"?"":" disabled")+'>Controleer</button></div><div class="fdmsg'+(pzBad?" no":"")+'" id="pzmsg" role="status" aria-live="polite">'+esc(pzMsg)+'</div>';
+    h+='<div class="row"><button class="btn ghost sm" data-act="spiek">Spiekbriefje</button>'+(tm.st==="done"?'<button class="btn pink" data-act="pzall">Onthul de antwoorden</button>':'')+'</div>';
   }
   h+=ansBox();
   h+='</div><div class="dock">'+dock+dockNav(R,last)+'</div>';
@@ -1121,11 +1142,11 @@ function act(e){
   else if(a==="demo"){S.players=["Anna","Bram","Chris","Daan","Eva","Fleur"].map(function(n,i){return{id:"d"+i,name:n}});render()}
   else if(a==="start"){if(S.players.length>=2){if(!S.seed)S.seed=newSeed();delete S.back;S.screen="menu";render()}}
   else if(a==="resume"){if(S.back){S.r=S.back.r;S.q=S.back.q;S.screen=S.back.screen;delete S.back;render();window.scrollTo(0,0)}}
-  else if(a==="reset"){if(resetArm){resetArm=false;S={players:S.players,screen:"menu",r:0,q:0,awards:{},rev:{},feud:{},puz:{},done:{},ans:{},kicked:S.kicked,room:S.room,seed:newSeed()};render()}else{resetArm=true;render();setTimeout(function(){resetArm=false;if(S.screen==="menu")render()},4000)}}
+  else if(a==="reset"){if(resetArm){resetArm=false;S={players:S.players,screen:"menu",r:0,q:0,awards:{},rev:{},feud:{},puz:{},pzt:{},done:{},ans:{},kicked:S.kicked,room:S.room,seed:newSeed()};render()}else{resetArm=true;render();setTimeout(function(){resetArm=false;if(S.screen==="menu")render()},4000)}}
   else if(a==="menu"){finClear();S.screen="menu";board=false;render();window.scrollTo(0,0)}
   else if(a==="board"){board=true;render()}
   else if(a==="open"){S.r=Number(t.getAttribute("data-r"));S.q=0;S.screen="intro";render();window.scrollTo(0,0)}
-  else if(a==="go"){if(ROUNDS[S.r].kind==="feud"){ROUNDS[S.r].items.forEach(function(_,i){delete S.feud[key(S.r,i)]})}if(ROUNDS[S.r].kind==="puz"){ROUNDS[S.r].items.forEach(function(_,i){delete S.puz[key(S.r,i)]});pzMsg="";pzLast=""}S.q=0;S.screen="q";render();window.scrollTo(0,0)}
+  else if(a==="go"){if(ROUNDS[S.r].kind==="feud"){ROUNDS[S.r].items.forEach(function(_,i){delete S.feud[key(S.r,i)]})}if(ROUNDS[S.r].kind==="puz"){ROUNDS[S.r].items.forEach(function(_,i){delete S.puz[key(S.r,i)];delete S.pzt[key(S.r,i)]});pzMsg="";pzLast=""}S.q=0;S.screen="q";render();window.scrollTo(0,0)}
   else if(a==="next")next();
   else if(a==="prev")prev();
   else if(a==="reveal")reveal();
@@ -1137,6 +1158,7 @@ function act(e){
   else if(a==="strike"){var f3=S.feud[k]=S.feud[k]||{open:{},claim:{},x:0};f3.x=(f3.x+1)%4;render()}
   else if(a==="fdtry")fdTry();
   else if(a==="pztry")pzTry();
+  else if(a==="pzstart"){if(pzT(k).st!=="idle")return;S.pzt[k]={end:Date.now()+PZT};pzShownDone[k]=false;pzMsg="";pzBad=false;render();var pin=document.getElementById("pzin");if(pin)pin.focus()}
   else if(a==="pzcell"){var pf=S.puz[k]=S.puz[k]||{open:{},claim:{}},pi=Number(t.getAttribute("data-i"));pf.open[pi]=!pf.open[pi];if(!pf.open[pi])delete pf.claim[pi];render()}
   else if(a==="pzclaim"){var pf2=S.puz[k],pj=Number(t.getAttribute("data-i"));pf2.claim[pj]=pf2.claim[pj]===pid?null:pid;render()}
   else if(a==="pzall"){var pf3=S.puz[k]=S.puz[k]||{open:{},claim:{}};IT(S.r,S.q).a.forEach(function(_,n){pf3.open[n]=true});render()}
